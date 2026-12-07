@@ -51,7 +51,7 @@
         "check": "pnpm format:check && pnpm typecheck && pnpm test"
     },
     "devDependencies": {
-        "@nekosu/prettier-plugin-maafw-sort": "1.1.0",
+        "@nekosu/prettier-plugin-maafw-sort": "1.2.0",
         "@types/node": "24.0.0",
         "@vitest/coverage-v8": "4.1.11",
         "ajv": "8.20.0",

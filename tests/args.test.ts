@@ -74,6 +74,15 @@ describe('parseArgs', () => {
     ])
   })
 
+  it('rejects the Custom controller because a dynamic library cannot be scaffolded', () => {
+    expect(() =>
+      parseArgs([
+        '--controller',
+        'Custom',
+      ]),
+    ).toThrow('cannot be scaffolded')
+  })
+
   it('rejects unknown options', () => {
     expect(() =>
       parseArgs([

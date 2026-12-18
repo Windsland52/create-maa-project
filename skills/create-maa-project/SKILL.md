@@ -121,7 +121,10 @@ create-maa-project maa-helper --template agent --slug maa-helper \
   `interface.json` entry, which also carries the controller ID as `name` (`Adb`, `iOS`, `Windows`,
   `macOS`, `PlayCover`, `Gamepad`, `Linux`) plus a display `label`. Values are case-insensitive,
   and `WlRoots` is still accepted as the pre-rename spelling of `Linux`; it normalizes to `Linux`
-  on read, in both `--controller` and `maa-project.json`.
+  on read, in both `--controller` and `maa-project.json`. MaaFW's schema also has a `Custom`
+  controller type (a project-supplied dynamic library with a `custom.library` block): the CLI
+  recognizes it for `--doctor`/`--sync`, but `--controller` cannot scaffold one — add it to
+  `interface.json` directly.
 - `--license` is `AGPL-3.0-or-later`, `MIT`, or `None`.
 - A resource pack takes a positional slug: `--add resource-pack extra --label "Extra Resource"`.
 - Git repository initialization is enabled by default: creation (including non-interactive paths

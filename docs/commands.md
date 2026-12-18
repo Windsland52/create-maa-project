@@ -20,6 +20,8 @@ create-maa-project [name] --no-git
 
 控制目标写入生成的 `interface.json` 时使用同一套 MaaFW 控制器类型：`Adb`、`IOS`、`Win32`、`MacOS`、`PlayCover`、`Gamepad`、`Linux`。每个控制目标生成一个条目：`name` 是控制器标识（`Adb`、`iOS`、`Windows`、`macOS`、`PlayCover`、`Gamepad`、`Linux`），`label` 是界面显示名（如 `Android / Emulator`），`type` 为上述类型。
 
+MaaFW 的 schema 还定义了 `Custom` 控制器类型（由项目自带的动态库实现，`interface.json` 里必须带 `custom.library`）。CLI 会识别它，好让 `--doctor` 与 `--sync` 不会把手工写的 `Custom` 控制器误报为未知类型；但 `--controller` 无法脚手架这类控制器——需要时请直接在 `interface.json` 里添加。
+
 Git 初始化默认开启：目标不在已有 Git 仓库内时，创建（含 `--yes`/`--no-interactive` 和 MCP 未传 `git` 的非交互路径）会自动 `git init` 并做首次提交；`--no-git` 可显式关闭。Git 未安装或 `git init` 失败时创建仍然成功，具体原因写入 JSON report 的 `git` 字段。
 
 交互式创建的默认值：项目目录 `maa-project`（项目 ID 由目录名推导，推导不出合法 ID 时才追问）、显示名取目录名、项目类型 `pipeline`、license `AGPL-3.0-or-later`、控制目标 `Adb`、仓库预设「全部」、不添加额外资源包；Git 初始化按上一条规则。`--yes --no-interactive` 使用同一套默认值。

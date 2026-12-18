@@ -1,6 +1,6 @@
 import type { CliOptions, ControllerKind, LicenseKind, NetworkMode, TemplateName } from './types.js'
 import { ADDON_ORDER, addonDependencyLines } from './addons.js'
-import { parseControllerKind, uniqueControllerKinds } from './controllers.js'
+import { parseScaffoldControllerKind, uniqueControllerKinds } from './controllers.js'
 import { parseCliLanguage } from './lang.js'
 import { UPDATE_TARGETS } from './update-targets.js'
 
@@ -450,7 +450,7 @@ Examples:
 }
 
 function parseControllerOption(value: string): ControllerKind[] {
-  return value.split(',').map((item) => parseControllerKind(item))
+  return value.split(',').map((item) => parseScaffoldControllerKind(item))
 }
 
 function readValue(argv: string[], index: number, option: string): string {

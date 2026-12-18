@@ -4,6 +4,10 @@ create-maa-project 的重要更改记录。格式参考 [Keep a Changelog](https
 
 ## [Unreleased]
 
+### 修复
+
+- 识别 MaaFW schema 新增的 `Custom` 控制器类型：`--doctor` 不再把手工写进 `interface.json` 的 `Custom` 控制器误报为“不是 MaaFW 控制器类型”，`--sync metadata` 也不会改写它的 `type`。`Custom` 由项目自带的动态库实现（`interface.json` 必须带 `custom.library`），CLI 无法脚手架，所以 `--controller`、交互式控制目标与 MCP 仍只提供能配置的类型。此前 schema 同步带进来的 `Custom` 枚举值会让 `Schema Sync` 定时任务每晚在 `tests/controllers.test.ts` 失败、始终无法提交 schema 更新。
+
 ## [3.9.1] - 2026-11-22
 
 ### 修复

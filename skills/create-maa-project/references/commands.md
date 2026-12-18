@@ -44,6 +44,11 @@ create-maa-project --mcp [--root <path>]
 `label` (display text, e.g. `Android / Emulator`). `WlRoots` is accepted as the pre-rename spelling
 of `Linux`.
 
+MaaFW's schema additionally defines a `Custom` controller type, backed by a project-supplied dynamic
+library (`interface.json` needs a `custom.library` block). The CLI recognizes `Custom` so `--doctor`
+and `--sync` do not misreport a hand-written entry, but `--controller` cannot scaffold one — add it
+to `interface.json` directly.
+
 The project ID (`--slug`, or derived from the folder name) becomes the GUI executable inside every
 release package, so it cannot collide with a top-level release path or runtime entry: reserved names
 such as `mxu`, `python`, `resource`, `maafw`, and `agent` are rejected on create / `--slug`. Existing

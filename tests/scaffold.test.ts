@@ -30,7 +30,7 @@ import {
 } from '../src/project.js'
 import { runDoctor } from '../src/doctor.js'
 import { applyIncrementalAddons } from '../src/incremental-addons.js'
-import { CONTROLLER_KINDS } from '../src/controllers.js'
+import { SCAFFOLD_CONTROLLER_KINDS } from '../src/controllers.js'
 import type { CliOptions } from '../src/types.js'
 import {
   PYTHON_EMBED_VERSION,
@@ -2747,7 +2747,9 @@ export default defineConfig({
   it('writes the MaaFW controller type for every --controller kind', async () => {
     const root = await mkdtemp(join(tmpdir(), 'cmp-'))
     process.chdir(root)
-    await createProject(defaultOptions({ name: 'maa-controller-type-test', controllers: [...CONTROLLER_KINDS] }))
+    await createProject(
+      defaultOptions({ name: 'maa-controller-type-test', controllers: [...SCAFFOLD_CONTROLLER_KINDS] }),
+    )
     const projectRoot = join(root, 'maa-controller-type-test')
 
     // `name` is the controller ID, `label` the display text, and `type` MaaFW's enum. The CLI kind

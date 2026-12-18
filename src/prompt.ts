@@ -5,7 +5,7 @@ import { basename, join, resolve } from 'node:path'
 import type { CliOptions, ControllerKind, LicenseKind, TemplateName } from './types.js'
 import { addonDependencyDepth, addonTreeOrder, requiredAddonsFor } from './addons.js'
 import { exists, normalizeSlug } from './utils.js'
-import { CONTROLLER_KINDS, DEFAULT_CONTROLLER_KINDS } from './controllers.js'
+import { DEFAULT_CONTROLLER_KINDS, SCAFFOLD_CONTROLLER_KINDS } from './controllers.js'
 import { resolvePromptLanguage, type PromptLanguage } from './lang.js'
 
 type SetupPreset = 'all' | 'minimal' | 'custom'
@@ -300,7 +300,7 @@ async function controllerMultiChoice(
     rl,
     language,
     label(language, TEXT.controlTargets),
-    CONTROLLER_KINDS.map((kind) => ({
+    SCAFFOLD_CONTROLLER_KINDS.map((kind) => ({
       value: kind,
       label: controllerChoiceLabel(kind, language),
     })),
@@ -965,6 +965,9 @@ function controllerChoiceLabel(kind: ControllerKind, language: PromptLanguage): 
       return choice(language, 'Gamepad (Windows)', 'Windows 手柄（Gamepad）')
     case 'Linux':
       return choice(language, 'wlroots app (Linux)', 'wlroots 应用（Linux）')
+    case 'Custom':
+      // Custom controllers are not offered here; this keeps the switch exhaustive.
+      return choice(language, 'Custom controller', '自定义控制器')
   }
 }
 

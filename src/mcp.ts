@@ -13,7 +13,7 @@ import packageJson from '../package.json' with { type: 'json' }
 import { ADDON_ORDER, addonDependencyText } from './addons.js'
 import { resolveOcrManifestFromEnvironment, resolveProductAssetManifest } from './assets.js'
 import { spawnCommand } from './command.js'
-import { CONTROLLER_KINDS, CONTROLLER_KIND_INPUTS, parseControllerKind } from './controllers.js'
+import { CONTROLLER_KIND_INPUTS, SCAFFOLD_CONTROLLER_KINDS, parseControllerKind } from './controllers.js'
 import { runDoctor } from './doctor.js'
 import { applyIncrementalAddons } from './incremental-addons.js'
 import { cleanCache, inspectProjectBackup, listProjectBackups, restoreBackup, withProjectLock } from './project.js'
@@ -448,7 +448,7 @@ const MCP_TOOL_DEFINITIONS: Tool[] = [
         slug: stringSchema('ASCII kebab-case project id.'),
         displayName: stringSchema('Human-readable project display name.'),
         controllers: arraySchema(
-          enumSchema(CONTROLLER_KINDS, 'MaaFW controller target.'),
+          enumSchema(SCAFFOLD_CONTROLLER_KINDS, 'MaaFW controller target.'),
           'One or more controller targets. Ask the user which platforms the project supports.',
           { minItems: 1, uniqueItems: true },
         ),

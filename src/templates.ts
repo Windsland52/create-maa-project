@@ -614,6 +614,10 @@ function controllerMetadata(kind: ControllerKind): { name: string; label: string
       return { name: 'Gamepad', label: 'Gamepad (Windows)', type: 'Gamepad' }
     case 'Linux':
       return { name: 'Linux', label: 'wlroots app (Linux)', type: 'Linux' }
+    case 'Custom':
+      // A Custom controller is a project-defined dynamic library with a `custom` block the CLI
+      // cannot invent, so it is recognized but never scaffolded. Reaching here is a bug.
+      throw new Error('The Custom controller cannot be scaffolded; add it to interface.json directly.')
   }
 }
 

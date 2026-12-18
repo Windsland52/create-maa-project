@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 const execFileAsync = promisify(execFile)
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)))
-const script = join(repoRoot, 'templates', 'addons', 'dev-tools', 'tools', 'validate-i18n.mjs')
+const templateScript = join(repoRoot, 'templates', 'addons', 'dev-tools', 'tools', 'validate-i18n.mjs')
 
 const tempRoots: string[] = []
 
@@ -29,8 +29,20 @@ async function fixture(files: Record<string, unknown>): Promise<string> {
 }
 
 async function run(root: string): Promise<{ code: number; stdout: string; stderr: string }> {
+  // Run the script from the fixture, as a generated project does. Executing the template source in
+  // place makes Node read the unrendered `templates/addons/dev-tools/package.json` (placeholders,
+  // not valid JSON) as the nearest package config while resolving jsonc-parser, which Node 24.24
+  // rejects with ERR_INVALID_PACKAGE_CONFIG. The fixture has no node_modules, so NODE_PATH points
+  // dependency resolution at this repository's installed packages.
+  const script = join(root, 'tools', 'validate-i18n.mjs')
+  await mkdir(dirname(script), { recursive: true })
+  await copyFile(templateScript, script)
+  await writeFile(join(root, 'package.json'), '{"private":true,"type":"module"}\n', 'utf8')
   try {
-    const { stdout, stderr } = await execFileAsync(process.execPath, [script], { cwd: root })
+    const { stdout, stderr } = await execFileAsync(process.execPath, [script], {
+      cwd: root,
+      env: { ...process.env, NODE_PATH: join(repoRoot, 'node_modules') },
+    })
     return { code: 0, stdout, stderr }
   } catch (error) {
     const failure = error as { code?: number; stdout?: string; stderr?: string }

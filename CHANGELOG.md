@@ -4,9 +4,13 @@ create-maa-project 的重要更改记录。格式参考 [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-22
+
 ### 不兼容变更
 
 - 移除内置 MCP 模式：删除 `--mcp` / `--root`、MCP stdio server、tool schema、MCP 文档与 `@modelcontextprotocol/sdk` 依赖。AI coding agent 请使用随包的 Agent Skill 或直接调用 CLI；`--report` 仍提供稳定 JSON report。需要旧 MCP 接入的用户可继续安装 3.9.x。
+
+[4.0.0]: https://github.com/Windsland52/create-maa-project/compare/v3.9.2...v4.0.0
 
 ## [3.9.2] - 2026-12-21
 

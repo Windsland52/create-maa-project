@@ -132,6 +132,11 @@ written at creation only and then belong to the project, so later commands never
 A project without this add-on has no `.vscode/`, and `--doctor` reports `vscode-settings` as
 skipped rather than failed.
 
+`json.schemas` maps only complete Pipeline node files such as
+`/resource/*/pipeline/**/*.json` to `tools/schema/pipeline.schema.json`; `default_pipeline.json` is
+intentionally excluded because it holds partial defaults that may omit required node fields (for
+example `NeuralNetworkDetect.model`), matching `check:schema`.
+
 Scripts in `package.json` follow the enabled add-ons: `check` always chains `format:check`,
 `check:schema`, `check:i18n`, and `check:maa`; `github` adds `release:dry-run` and `sync:runtime`,
 `schema-sync` adds `sync:schema`, `optimize-images` adds `optimize:images`, and Agent projects

@@ -97,6 +97,10 @@ dev-tools 的产物（Prettier formatter、`tools/schema/*`、`pnpm install`）�
 
 未启用该 add-on 时项目没有 `.vscode/`，`--doctor` 会把 `vscode-settings` 检查标记为 skipped 而不是失败。
 
+`json.schemas` 只把 `/resource/*/pipeline/**/*.json` 这类完整 Pipeline 节点文件关联到
+`tools/schema/pipeline.schema.json`，不关联 `default_pipeline.json`：后者是局部默认参数，允许省略节点的
+必填字段（如 `NeuralNetworkDetect.model`），`check:schema` 同样会跳过它。
+
 这三个 `once` 文件由 add-on 合并写入：`settings.json` 与 `extensions.json` 保留项目已有的键（`--add vscode` 再跑一次不会丢掉你自己加的 `editor.rulers` 或扩展推荐），`launch.json` 按 `name` 合并 `configurations`；只有 `managed` 的 `tasks.json` 会被整体刷新。`maatools.config.mts` 同样是 `once`：`--add agent` 只把 `vscode.agents.uv` 调试会话补进已有文件，`--sync` 只在它缺失时重建，其余情况都不会重写。`--doctor` 会检查它的必填字段（`maaVersion`、`interfacePath`、`check`），需要重建时提示删除该文件后跑 `--sync metadata`。
 
 `package.json` 中的脚本按启用的 add-on 组合：`check` 始终包含 `format:check`、`check:schema`、

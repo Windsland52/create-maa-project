@@ -124,6 +124,11 @@ running `--sync metadata` when it needs rebuilding.
 A project without this add-on has no `.vscode/`, and `--doctor` reports `vscode-settings` as
 skipped rather than failed.
 
+`json.schemas` maps only complete Pipeline node files such as
+`/resource/*/pipeline/**/*.json` to `tools/schema/pipeline.schema.json`; it does not map
+`default_pipeline.json`. The latter holds partial defaults and may omit required node fields (such as
+`NeuralNetworkDetect.model`), and `check:schema` skips it for the same reason.
+
 Scripts in `package.json` follow the enabled add-ons: `check` always chains `format:check`,
 `check:schema`, `check:i18n`, and `check:maa`; `github` adds `release:dry-run` and `sync:runtime`,
 `schema-sync` adds `sync:schema`, `optimize-images` adds `optimize:images`, and Agent projects

@@ -153,6 +153,30 @@ describe('vscode templates', () => {
 
     expect(managed).toEqual(['.vscode/tasks.json'])
   })
+
+  it('does not validate default_pipeline.json as a complete pipeline node map', () => {
+    // default_pipeline.json holds partial algorithm/action defaults, so it legitimately omits
+    // required node fields (for example NeuralNetworkDetect.model). Its validation is skipped
+    // by tools/validate-schema.mjs too; applying pipeline.schema.json in the editor would report
+    // false missing-property warnings.
+    for (const includeAgent of [false, true]) {
+      const settingsFile = vscodeFiles(devToolInput(includeAgent)).find((file) => file.path === '.vscode/settings.json')
+      const settings = JSON.parse(String(settingsFile?.content)) as {
+        'json.schemas': Array<{ fileMatch?: string[]; url?: string }>
+      }
+      const pipelineSchema = settings['json.schemas'].find(
+        (schema) => schema.url === './tools/schema/pipeline.schema.json',
+      )
+
+      expect(pipelineSchema?.fileMatch).toEqual([
+        '/resource/*/pipeline/*.json',
+        '/resource/*/pipeline/**/*.json',
+      ])
+      expect(settings['json.schemas'].flatMap((schema) => schema.fileMatch ?? [])).not.toContain(
+        '/resource/*/default_pipeline.json',
+      )
+    }
+  })
 })
 
 describe('workflow templates', () => {

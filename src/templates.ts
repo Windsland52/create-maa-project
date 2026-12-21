@@ -614,6 +614,12 @@ function controllerMetadata(kind: ControllerKind): { name: string; label: string
       return { name: 'Gamepad', label: 'Gamepad (Windows)', type: 'Gamepad' }
     case 'Linux':
       return { name: 'Linux', label: 'wlroots app (Linux)', type: 'Linux' }
+    case 'HarmonyOS':
+      return { name: 'HarmonyOS', label: 'HarmonyOS device', type: 'HarmonyOS' }
+    case 'Win32ChildSession':
+      return { name: 'Win32ChildSession', label: 'Windows child session', type: 'Win32ChildSession' }
+    case 'Browser':
+      return { name: 'Browser', label: 'Browser', type: 'Browser' }
     case 'Custom':
       // A Custom controller is a project-defined dynamic library with a `custom` block the CLI
       // cannot invent, so it is recognized but never scaffolded. Reaching here is a bug.

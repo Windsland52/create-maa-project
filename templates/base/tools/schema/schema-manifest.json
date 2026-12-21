@@ -9,7 +9,7 @@
             "path": "tools/schema/interface.schema.json",
             "upstreamPath": "tools/interface.schema.json",
             "url": "https://raw.githubusercontent.com/MaaXYZ/MaaFramework/main/tools/interface.schema.json",
-            "sha256": "24bd78b1b3193733d0351a974c5524a5e34abd4c071468c0a2d4e5c0d7d2d95c"
+            "sha256": "5c31bd53669fac126bb566b3ef2ff50c415f260509105b8da19491537a13b241"
         },
         {
             "path": "tools/schema/interface_import.schema.json",
@@ -21,13 +21,13 @@
             "path": "tools/schema/interface_config.schema.json",
             "upstreamPath": "tools/interface_config.schema.json",
             "url": "https://raw.githubusercontent.com/MaaXYZ/MaaFramework/main/tools/interface_config.schema.json",
-            "sha256": "094e3dd599d6646ed38c62672dba3d65570194a2241a4b3cdbaa60540132f457"
+            "sha256": "b87a8442f8df0eb6f3dcb2516357e07e103a895d2acc81cce08355d3a45c5c33"
         },
         {
             "path": "tools/schema/pipeline.schema.json",
             "upstreamPath": "tools/pipeline.schema.json",
             "url": "https://raw.githubusercontent.com/MaaXYZ/MaaFramework/main/tools/pipeline.schema.json",
-            "sha256": "5ce03edcf2410c27b7681419d7f53805835e688115a0d45f9b8d626cad931703"
+            "sha256": "985b7e10f7ab21ce880e4ae124fb2721b289e804e65bbff215271c3971c3c4cf"
         }
     ]
 }

@@ -438,7 +438,18 @@ describe('MCP server', () => {
       expect(toolByName(tools, 'create_project').inputSchema.properties?.controllers).toMatchObject({
         type: 'array',
         items: {
-          enum: ['Adb', 'IOS', 'Win32', 'MacOS', 'PlayCover', 'Gamepad', 'Linux'],
+          enum: [
+            'Adb',
+            'Win32',
+            'PlayCover',
+            'MacOS',
+            'Linux',
+            'Browser',
+            'IOS',
+            'HarmonyOS',
+            'Gamepad',
+            'Win32ChildSession',
+          ],
         },
       })
       expect(toolByName(tools, 'sync').inputSchema.required).toEqual([

@@ -16,20 +16,25 @@ create-maa-project [name] --git
 create-maa-project [name] --no-git
 ```
 
-Supported `--controller` targets: `Adb`, `IOS` (iPhone/iPad devices), `Win32`, `MacOS`, `PlayCover`,
-`Gamepad`, `Linux` (a wlroots desktop app on Linux). Comma-separated for multiple targets,
-case-insensitive. Default is `Adb`. The pre-rename spelling `WlRoots` is still accepted and
-normalizes to `Linux`.
+Supported `--controller` targets: `Adb`, `Win32`, `PlayCover`, `MacOS`, `Linux` (a wlroots desktop
+app on Linux), `Browser` (Attach to a local Chrome page by default), `IOS` (iPhone/iPad devices),
+`HarmonyOS` (HarmonyOS devices over HDC), `Gamepad`, and `Win32ChildSession` (the whole desktop of
+a Windows child session; Windows only). Comma-separated for multiple targets, case-insensitive.
+Default is `Adb`. The pre-rename spelling `WlRoots` is still accepted and normalizes to `Linux`.
 
-The generated `interface.json` carries the same MaaFW controller types: `Adb`, `IOS`, `Win32`,
-`MacOS`, `PlayCover`, `Gamepad` and `Linux`. Each target becomes one entry: `name` is the controller
-ID (`Adb`, `iOS`, `Windows`, `macOS`, `PlayCover`, `Gamepad`, `Linux`), `label` the display text
-(e.g. `Android / Emulator`), and `type` the value above.
+The generated `interface.json` carries the same MaaFW controller types: `Adb`, `Win32`, `PlayCover`,
+`MacOS`, `Linux`, `Browser`, `IOS`, `HarmonyOS`, `Gamepad` and `Win32ChildSession`. Each target
+becomes one entry: `name` is the controller ID (`Adb`, `Windows`, `PlayCover`, `macOS`, `Linux`,
+`Browser`, `iOS`, `HarmonyOS`, `Gamepad`, `Win32ChildSession`), `label` the display text (e.g.
+`Android / Emulator`, `HarmonyOS device`, `Windows child session`), and `type` the value above.
 
-MaaFW's schema also defines a `Custom` controller type (backed by a project-supplied dynamic library,
-which requires a `custom.library` block in `interface.json`). The CLI recognizes it so `--doctor` and
-`--sync` do not misreport a hand-written `Custom` controller as unknown, but `--controller` cannot
-scaffold one — add it to `interface.json` yourself when needed.
+`Browser` attaches to a local Chrome page by default; configure Endpoint or Launch directly in the
+`browser` block of `interface.json` when needed, and `--sync` keeps it. `HarmonyOS` and
+`Win32ChildSession` need only `name` and `type`. MaaFW's schema also defines a `Custom` controller
+type (backed by a project-supplied dynamic library, which requires a `custom.library` block in
+`interface.json`). The CLI recognizes it so `--doctor` and `--sync` do not misreport a hand-written
+`Custom` controller as unknown, but `--controller` cannot scaffold one — add it to `interface.json`
+yourself when needed.
 
 Git initialization is enabled by default: when the target is outside an existing Git repository, project creation (including non-interactive paths like `--yes`/`--no-interactive` and MCP without `git`) automatically runs `git init` and creates the initial commit; pass `--no-git` to disable it. If Git is not installed or `git init` fails, creation still succeeds and the reason is recorded in the `git` field of the JSON report.
 

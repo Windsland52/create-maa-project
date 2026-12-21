@@ -965,6 +965,12 @@ function controllerChoiceLabel(kind: ControllerKind, language: PromptLanguage): 
       return choice(language, 'Gamepad (Windows)', 'Windows 手柄（Gamepad）')
     case 'Linux':
       return choice(language, 'wlroots app (Linux)', 'wlroots 应用（Linux）')
+    case 'HarmonyOS':
+      return choice(language, 'HarmonyOS device (HarmonyOS)', 'HarmonyOS 设备（HarmonyOS）')
+    case 'Win32ChildSession':
+      return choice(language, 'Windows child session (Win32ChildSession)', 'Windows 子会话（Win32ChildSession）')
+    case 'Browser':
+      return choice(language, 'Browser', '浏览器')
     case 'Custom':
       // Custom controllers are not offered here; this keeps the switch exhaustive.
       return choice(language, 'Custom controller', '自定义控制器')

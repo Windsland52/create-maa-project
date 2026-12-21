@@ -16,11 +16,11 @@ create-maa-project [name] --git
 create-maa-project [name] --no-git
 ```
 
-可用的控制目标：`Adb`、`IOS`（iPhone/iPad 真机）、`Win32`、`MacOS`、`PlayCover`、`Gamepad`、`Linux`（Linux 上的 wlroots 桌面应用）。默认为 `Adb`，取值不区分大小写。重命名前的 `WlRoots` 仍然接受，读取时归一化为 `Linux`。
+可用的控制目标：`Adb`、`Win32`、`PlayCover`、`MacOS`、`Linux`（Linux 上的 wlroots 桌面应用）、`Browser`（默认 Attach 本机 Chrome 页面）、`IOS`（iPhone/iPad 真机）、`HarmonyOS`（通过 HDC 连接鸿蒙设备）、`Gamepad`、`Win32ChildSession`（Windows 子会话的整个桌面，仅 Windows）。默认为 `Adb`，取值不区分大小写。重命名前的 `WlRoots` 仍然接受，读取时归一化为 `Linux`。
 
-控制目标写入生成的 `interface.json` 时使用同一套 MaaFW 控制器类型：`Adb`、`IOS`、`Win32`、`MacOS`、`PlayCover`、`Gamepad`、`Linux`。每个控制目标生成一个条目：`name` 是控制器标识（`Adb`、`iOS`、`Windows`、`macOS`、`PlayCover`、`Gamepad`、`Linux`），`label` 是界面显示名（如 `Android / Emulator`），`type` 为上述类型。
+控制目标写入生成的 `interface.json` 时使用同一套 MaaFW 控制器类型：`Adb`、`Win32`、`PlayCover`、`MacOS`、`Linux`、`Browser`、`IOS`、`HarmonyOS`、`Gamepad`、`Win32ChildSession`。每个控制目标生成一个条目：`name` 是控制器标识（`Adb`、`Windows`、`PlayCover`、`macOS`、`Linux`、`Browser`、`iOS`、`HarmonyOS`、`Gamepad`、`Win32ChildSession`），`label` 是界面显示名（如 `Android / Emulator`、`HarmonyOS device`、`Windows child session`），`type` 为上述类型。
 
-MaaFW 的 schema 还定义了 `Custom` 控制器类型（由项目自带的动态库实现，`interface.json` 里必须带 `custom.library`）。CLI 会识别它，好让 `--doctor` 与 `--sync` 不会把手工写的 `Custom` 控制器误报为未知类型；但 `--controller` 无法脚手架这类控制器——需要时请直接在 `interface.json` 里添加。
+`Browser` 默认以 Attach 方式连接本机 Chrome 页面；需要 Endpoint 或 Launch 时直接在 `interface.json` 的 `browser` 块里配置，`--sync` 会保留它。`HarmonyOS` 与 `Win32ChildSession` 只需声明 `name` 和 `type`。MaaFW 的 schema 还定义了 `Custom` 控制器类型，由项目自带的动态库实现（`interface.json` 里必须带 `custom.library`）：CLI 会识别它，好让 `--doctor` 与 `--sync` 不会把手工写的 `Custom` 控制器误报为未知类型；但 `--controller` 无法脚手架这类控制器——需要时请直接在 `interface.json` 里添加。
 
 Git 初始化默认开启：目标不在已有 Git 仓库内时，创建（含 `--yes`/`--no-interactive` 和 MCP 未传 `git` 的非交互路径）会自动 `git init` 并做首次提交；`--no-git` 可显式关闭。Git 未安装或 `git init` 失败时创建仍然成功，具体原因写入 JSON report 的 `git` 字段。
 

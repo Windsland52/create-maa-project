@@ -3,32 +3,40 @@ import type { ControllerKind, MaaProjectConfig } from './types.js'
 /**
  * Every controller type MaaFW's synced `interface.schema.json` publishes. `--doctor` and `--sync`
  * recognize all of them so a hand-written `interface.json` is never misreported.
- * `tests/controllers.test.ts` asserts this stays equal to the schema enum.
+ * `tests/controllers.test.ts` asserts this stays equal to the schema enum, in schema order.
  */
 export const CONTROLLER_KINDS: ControllerKind[] = [
   'Adb',
-  'IOS',
   'Win32',
-  'MacOS',
   'PlayCover',
-  'Gamepad',
+  'MacOS',
   'Linux',
+  'Browser',
+  'IOS',
+  'HarmonyOS',
+  'Gamepad',
   'Custom',
+  'Win32ChildSession',
 ]
 
 /**
  * The subset `--controller`, the interactive prompt, MCP and the generated `interface.json` can
- * actually produce. A `Custom` controller is a project-defined dynamic library with a `custom`
- * block the CLI cannot invent, so it is recognized (`CONTROLLER_KINDS`) but not scaffolded.
+ * actually produce. A `Custom` controller is a project-defined dynamic library with a required
+ * `custom` block the CLI cannot invent, so it is recognized (`CONTROLLER_KINDS`) but not
+ * scaffolded. Every other type works with just `name` and `type`: `Browser` defaults to attaching
+ * to a local Chrome page, and `HarmonyOS` / `Win32ChildSession` need no per-controller block.
  */
 export const SCAFFOLD_CONTROLLER_KINDS: ControllerKind[] = [
   'Adb',
-  'IOS',
   'Win32',
-  'MacOS',
   'PlayCover',
-  'Gamepad',
+  'MacOS',
   'Linux',
+  'Browser',
+  'IOS',
+  'HarmonyOS',
+  'Gamepad',
+  'Win32ChildSession',
 ]
 
 export const DEFAULT_CONTROLLER_KINDS: ControllerKind[] = [
@@ -73,6 +81,12 @@ export function normalizeControllerKind(value: string): ControllerKind | undefin
       return 'Gamepad'
     case 'linux':
       return 'Linux'
+    case 'browser':
+      return 'Browser'
+    case 'harmonyos':
+      return 'HarmonyOS'
+    case 'win32childsession':
+      return 'Win32ChildSession'
     case 'custom':
       return 'Custom'
     // Spellings from projects created before the rename.

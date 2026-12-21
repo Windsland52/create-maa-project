@@ -7,6 +7,7 @@ create-maa-project 的重要更改记录。格式参考 [Keep a Changelog](https
 ### 修复
 
 - 识别 MaaFW schema 新增的 `Custom` 控制器类型：`--doctor` 不再把手工写进 `interface.json` 的 `Custom` 控制器误报为“不是 MaaFW 控制器类型”，`--sync metadata` 也不会改写它的 `type`。`Custom` 由项目自带的动态库实现（`interface.json` 必须带 `custom.library`），CLI 无法脚手架，所以 `--controller`、交互式控制目标与 MCP 仍只提供能配置的类型。此前 schema 同步带进来的 `Custom` 枚举值会让 `Schema Sync` 定时任务每晚在 `tests/controllers.test.ts` 失败、始终无法提交 schema 更新。
+- 补齐 MaaFW v2.13.0 的控制目标：`HarmonyOS`（通过 HDC 连接鸿蒙设备）、`Win32ChildSession`（Windows 子会话的整个桌面）与 `Browser`（默认 Attach 本机 Chrome，可在 `interface.json` 的 `browser` 块里配置 Endpoint/Launch）加入 `--controller`、交互式控制目标、MCP 与生成的 `interface.json`；控制器枚举顺序按上游 schema 同步。`Custom` 仍需项目提供动态库，只由 `--doctor`/`--sync` 识别，不提供脚手架。此前 schema 同步带入新枚举后，`tests/controllers.test.ts` 再次失败，`Schema Sync` 无法提交更新。
 
 ## [3.9.1] - 2026-11-22
 

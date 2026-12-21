@@ -83,6 +83,29 @@ describe('parseArgs', () => {
     ).toThrow('cannot be scaffolded')
   })
 
+  it('accepts the HarmonyOS and Win32ChildSession controller kinds', () => {
+    const options = parseArgs([
+      '--controller',
+      'harmonyos,win32childsession',
+    ])
+
+    expect(options.controllers).toEqual([
+      'HarmonyOS',
+      'Win32ChildSession',
+    ])
+  })
+
+  it('accepts the Browser controller kind', () => {
+    const options = parseArgs([
+      '--controller',
+      'browser',
+    ])
+
+    expect(options.controllers).toEqual([
+      'Browser',
+    ])
+  })
+
   it('rejects unknown options', () => {
     expect(() =>
       parseArgs([

@@ -20,34 +20,36 @@ create-maa-project --mcp [--root <path>]
 
 ## Creation options
 
-| Option                                     | Meaning                                                                                                                |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `--template <pipeline\|agent>`             | Initial template; `agent` adds Python scaffolding (uv, Ruff, Pyright)                                                  |
-| `--slug <project-id>`                      | ASCII project identifier used in package/interface files                                                               |
-| `--name <display-name>`                    | Human-readable project name                                                                                            |
-| `--controller <kind[,kind...]>`            | MaaFW controllers: `Adb`, `IOS`, `Win32`, `MacOS`, `PlayCover`, `Gamepad`, `Linux` (default `Adb`)                     |
-| `--license <AGPL-3.0-or-later\|MIT\|None>` | Project license                                                                                                        |
-| `--network <auto\|official>`               | Asset download network mode                                                                                            |
-| `--add <addon>`                            | Include an add-on during creation (repeatable)                                                                         |
-| `--git` / `--no-git`                       | Enable or disable Git initialization and initial commit (default: initialize unless inside an existing Git repository) |
-| `--force`                                  | Permit creation into an existing target directory                                                                      |
-| `--allow-non-git-dir`                      | Permit a forced create into a non-Git directory                                                                        |
-| `--allow-pending-commit`                   | Permit an initial commit with pending work                                                                             |
-| `--skip-download`                          | Defer OCR/dependency downloads; they come back as `pending` entries                                                    |
-| `--yes`                                    | Accept defaults without prompting                                                                                      |
-| `--no-interactive`                         | Disable interactive creation prompts                                                                                   |
-| `--version <semver>`                       | Project version (distinct from `-V`, the CLI version)                                                                  |
+| Option                                     | Meaning                                                                                                                                         |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--template <pipeline\|agent>`             | Initial template; `agent` adds Python scaffolding (uv, Ruff, Pyright)                                                                           |
+| `--slug <project-id>`                      | ASCII project identifier used in package/interface files                                                                                        |
+| `--name <display-name>`                    | Human-readable project name                                                                                                                     |
+| `--controller <kind[,kind...]>`            | MaaFW controllers: `Adb`, `Win32`, `PlayCover`, `MacOS`, `Linux`, `Browser`, `IOS`, `HarmonyOS`, `Gamepad`, `Win32ChildSession` (default `Adb`) |
+| `--license <AGPL-3.0-or-later\|MIT\|None>` | Project license                                                                                                                                 |
+| `--network <auto\|official>`               | Asset download network mode                                                                                                                     |
+| `--add <addon>`                            | Include an add-on during creation (repeatable)                                                                                                  |
+| `--git` / `--no-git`                       | Enable or disable Git initialization and initial commit (default: initialize unless inside an existing Git repository)                          |
+| `--force`                                  | Permit creation into an existing target directory                                                                                               |
+| `--allow-non-git-dir`                      | Permit a forced create into a non-Git directory                                                                                                 |
+| `--allow-pending-commit`                   | Permit an initial commit with pending work                                                                                                      |
+| `--skip-download`                          | Defer OCR/dependency downloads; they come back as `pending` entries                                                                             |
+| `--yes`                                    | Accept defaults without prompting                                                                                                               |
+| `--no-interactive`                         | Disable interactive creation prompts                                                                                                            |
+| `--version <semver>`                       | Project version (distinct from `-V`, the CLI version)                                                                                           |
 
-`--controller` writes the same MaaFW controller types to `interface.json`: `Adb`, `IOS`, `Win32`,
-`MacOS`, `PlayCover`, `Gamepad`, and `Linux` (a wlroots desktop app on Linux). Each entry carries a
-`name` (controller ID: `Adb`, `iOS`, `Windows`, `macOS`, `PlayCover`, `Gamepad`, `Linux`) and a
-`label` (display text, e.g. `Android / Emulator`). `WlRoots` is accepted as the pre-rename spelling
-of `Linux`.
+`--controller` writes the same MaaFW controller types to `interface.json`: `Adb`, `Win32`,
+`PlayCover`, `MacOS`, `Linux` (a wlroots desktop app on Linux), `Browser` (Attach to a local Chrome
+page by default), `IOS` (iPhone/iPad devices), `HarmonyOS` (devices over HDC), `Gamepad`, and
+`Win32ChildSession` (a Windows child session's whole desktop). Each entry carries a `name`
+(controller ID: `Adb`, `Windows`, `PlayCover`, `macOS`, `Linux`, `Browser`, `iOS`, `HarmonyOS`,
+`Gamepad`, `Win32ChildSession`) and a `label` (display text, e.g. `Android / Emulator`). `WlRoots`
+is accepted as the pre-rename spelling of `Linux`.
 
-MaaFW's schema additionally defines a `Custom` controller type, backed by a project-supplied dynamic
-library (`interface.json` needs a `custom.library` block). The CLI recognizes `Custom` so `--doctor`
-and `--sync` do not misreport a hand-written entry, but `--controller` cannot scaffold one — add it
-to `interface.json` directly.
+`Browser` defaults to Attach; configure Endpoint or Launch in `interface.json` directly. `HarmonyOS`
+and `Win32ChildSession` need no per-controller block. `Custom` (needs a project-supplied dynamic
+library with a `custom.library` block) is recognized by `--doctor`/`--sync` but not scaffolded; add
+it to `interface.json` directly.
 
 The project ID (`--slug`, or derived from the folder name) becomes the GUI executable inside every
 release package, so it cannot collide with a top-level release path or runtime entry: reserved names

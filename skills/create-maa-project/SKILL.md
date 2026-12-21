@@ -115,15 +115,18 @@ create-maa-project maa-helper --template agent --slug maa-helper \
   what was actually enabled.
 - `.vscode/` is optional: `--add dev-tools` no longer writes it. Pass `--add vscode` when the
   project should carry editor integration; `--template agent` implies it.
-- `--controller` kinds: `Adb`, `IOS`, `Win32`, `MacOS`, `PlayCover`, `Gamepad`, `Linux`. These are
-  MaaFW's own controller types, so `maa-project.json` and the generated `interface.json` use the
-  same word: the kind is written to `controller.kinds`, and as the `type` of the matching
-  `interface.json` entry, which also carries the controller ID as `name` (`Adb`, `iOS`, `Windows`,
-  `macOS`, `PlayCover`, `Gamepad`, `Linux`) plus a display `label`. Values are case-insensitive,
-  and `WlRoots` is still accepted as the pre-rename spelling of `Linux`; it normalizes to `Linux`
-  on read, in both `--controller` and `maa-project.json`. MaaFW's schema also has a `Custom`
-  controller type (a project-supplied dynamic library with a `custom.library` block): the CLI
-  recognizes it for `--doctor`/`--sync`, but `--controller` cannot scaffold one — add it to
+- `--controller` kinds: `Adb`, `Win32`, `PlayCover`, `MacOS`, `Linux`, `Browser`, `IOS`,
+  `HarmonyOS`, `Gamepad`, `Win32ChildSession`. These are MaaFW's own controller types, so
+  `maa-project.json` and the generated `interface.json` use the same word: the kind is written to
+  `controller.kinds`, and as the `type` of the matching `interface.json` entry, which also carries
+  the controller ID as `name` (`Adb`, `Windows`, `PlayCover`, `macOS`, `Linux`, `Browser`, `iOS`,
+  `HarmonyOS`, `Gamepad`, `Win32ChildSession`) plus a display `label`. Values are case-insensitive,
+  and `WlRoots` is still accepted as the pre-rename spelling of `Linux`; it normalizes to `Linux` on
+  read, in both `--controller` and `maa-project.json`. `Browser` defaults to Attach (configure
+  Endpoint/Launch in `interface.json`), `HarmonyOS` connects over HDC, and `Win32ChildSession`
+  controls a Windows child session's whole desktop; all three need only `name` and `type`. MaaFW's
+  schema also has `Custom` (a project-supplied dynamic library with a `custom.library` block): the
+  CLI recognizes it for `--doctor`/`--sync`, but `--controller` cannot scaffold one — add it to
   `interface.json` directly.
 - `--license` is `AGPL-3.0-or-later`, `MIT`, or `None`.
 - A resource pack takes a positional slug: `--add resource-pack extra --label "Extra Resource"`.

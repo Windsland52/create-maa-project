@@ -49,6 +49,17 @@ describe('CycloneDX release SBOM', () => {
     ])
   })
 
+  it('creates a root-only SBOM when the package has no production dependencies', () => {
+    const bom = createCycloneDxBom(
+      { name: 'create-maa-project', version: '1.2.3', license: 'AGPL-3.0-or-later' },
+      { dependencies: {} },
+      {},
+    )
+
+    expect(bom.components).toEqual([])
+    expect(bom.dependencies).toEqual([{ ref: 'pkg:npm/create-maa-project@1.2.3', dependsOn: [] }])
+  })
+
   it('publishes the generated SBOM with GitHub releases', async () => {
     const workflow = await readFile(new URL('../.github/workflows/release.yml', import.meta.url), 'utf8')
     expect(workflow).toContain('pnpm release:sbom')

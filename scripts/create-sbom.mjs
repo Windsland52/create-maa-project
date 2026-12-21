@@ -145,13 +145,16 @@ async function main() {
     if (dependencyTrees.length !== 1) {
         throw new Error(`Expected one workspace dependency root, found ${dependencyTrees.length}.`);
     }
-    const licenseReport = pnpmJson([
-        "licenses",
-        "list",
-        "--prod",
-        "--json",
-    ]);
-    const bom = createCycloneDxBom(packageJson, dependencyTrees[0], licenseReport);
+    const dependencyRoot = dependencyTrees[0];
+    const licenseReport = Object.keys(dependencyRoot.dependencies ?? {}).length
+        ? pnpmJson([
+              "licenses",
+              "list",
+              "--prod",
+              "--json",
+          ])
+        : {};
+    const bom = createCycloneDxBom(packageJson, dependencyRoot, licenseReport);
     await mkdir(dirname(outputPath), {recursive: true});
     await writeFile(outputPath, `${JSON.stringify(bom, null, 4)}\n`, "utf8");
     console.log(`Wrote ${outputPath}`);

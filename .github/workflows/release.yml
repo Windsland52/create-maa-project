@@ -81,6 +81,10 @@ jobs:
             asset_os: macos
             arch: x86_64
             binary: dist/sea/create-maa-project-macos-x86_64
+            # Node 24.24.0 produces a macOS x64 SEA binary that dyld rejects with
+            # "unsupported thread-local, larger than 4GB" (nodejs/node#59553). Build this one
+            # target with 24.23.0 until the upstream regression is fixed.
+            node: 24.23.0
           - runner: macos-latest
             asset_os: macos
             arch: aarch64
@@ -91,7 +95,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: ${{ matrix.node || 24 }}
           cache: pnpm
       - run: node scripts/sync-release-version.mjs
       - run: pnpm install --frozen-lockfile

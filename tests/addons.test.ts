@@ -277,7 +277,6 @@ function options(add: string[]): CliOptions {
     listBackups: false,
     cleanCache: false,
     report: false,
-    mcp: false,
     explicitTemplate: false,
   }
 }

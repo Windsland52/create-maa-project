@@ -151,18 +151,6 @@ describe('parseArgs', () => {
     expect(options.report).toBe(true)
   })
 
-  it('parses MCP server mode', () => {
-    const options = parseArgs([
-      '--mcp',
-      '--root',
-      './workspace',
-    ])
-
-    expect(options.mcp).toBe(true)
-    expect(options.mcpRoot).toBe('./workspace')
-    expect(() => validateCommandModes(options)).not.toThrow()
-  })
-
   it('parses help and CLI version aliases without changing project --version', () => {
     expect(parseArgs(['--help']).help).toBe(true)
     expect(parseArgs(['-h']).help).toBe(true)
@@ -303,13 +291,6 @@ describe('validateCommandModes', () => {
     },
     {
       argv: [
-        '--mcp',
-        '--doctor',
-      ],
-      modes: '--doctor, --mcp',
-    },
-    {
-      argv: [
         'new-project',
         '--doctor',
       ],
@@ -321,13 +302,6 @@ describe('validateCommandModes', () => {
         '--doctor',
       ],
       modes: '--help, --doctor',
-    },
-    {
-      argv: [
-        '--cli-version',
-        '--mcp',
-      ],
-      modes: '--cli-version, --mcp',
     },
   ])('rejects conflicting command modes: $modes', ({ argv, modes }) => {
     expect(() => validateCommandModes(parseArgs(argv))).toThrow(
@@ -383,9 +357,6 @@ describe('validateCommandModes', () => {
     { argv: ['--add', 'community', '--license', 'MIT'], message: '--license is only valid' },
     { argv: ['--sync', 'version', '--name', 'Wrong field'], message: '--name is only valid' },
     { argv: ['--clean-cache', '--clear-stale-lock'], message: '--clear-stale-lock is not valid' },
-    { argv: ['--mcp', '--report'], message: '--report is not valid with --mcp.' },
-    { argv: ['--mcp', '--verbose'], message: '--verbose is not valid with --mcp.' },
-    { argv: ['--doctor', '--root', './workspace'], message: '--root is not valid with --doctor.' },
     { argv: ['--help', '--no-color'], message: '--no-color is not valid with --help.' },
     { argv: ['--help', '--log-file', 'help.log'], message: '--log-file is not valid with --help.' },
     { argv: ['--add', 'github', '--label', 'Ignored'], message: '--label is only valid' },
@@ -437,8 +408,6 @@ describe('formatCliHelp', () => {
     expect(help).toContain('--restore <backup-id>')
     expect(help).toContain('--dry-run')
     expect(help).toContain('--clean-cache')
-    expect(help).toContain('--mcp')
-    expect(help).toContain('--root <path>')
     expect(help).toContain('--verbose')
     expect(help).toContain('--no-color')
     expect(help).toContain('-V, --cli-version')

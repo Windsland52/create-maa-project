@@ -72,8 +72,7 @@
 配套改动：
 
 - `src/scaffold.ts` 加 `addAndroid()`（增量入口），`src/incremental-addons.ts` 加分支——那里的分发是硬编码表，不是从 `ADDON_ORDER` 推导的；
-- MCP 侧无需改：`src/mcp.ts` 的 addon 枚举就是 `ADDON_ORDER`，加了自动生效；
-- 被测试钉住的 addon 列表要同步：`tests/addons.test.ts`（含 `Supported incremental add-ons: …` 那条**精确文案**）、`tests/prompt.test.ts`、`tests/mcp.test.ts`。
+- 被测试钉住的 addon 列表要同步：`tests/addons.test.ts`（含 `Supported incremental add-ons: …` 那条**精确文案**）、`tests/prompt.test.ts`。
 
 问询（`src/prompt.ts`）沿用 addon 列表自动生成的机制，一项：`Android APK packaging`。选中 `agent` + `android` 时提示 requirements 将钉 `maafw==X`。
 
@@ -360,7 +359,7 @@ android:
 ## 9. 文档交付
 
 - `templates/addons/android/Android/README.md`：本地构建（JDK17 + Android SDK + Python3、`setup_maa_framework.py`、`build_agent_bundle.py`、`gradlew installDebug`）、四个签名 Secrets 的生成与配置、升外壳三行命令、"换资源要重新出包"的提醒、常见问题表（照 MaaFwApp `INTEGRATION.md` 摘编，标注权威文档位置）。
-- `docs/commands.md` 与 `docs/commands.en.md`：addon 介绍、新文件集与 `managed`/`once` 两列、产物命名约定、Mirror酱 未来衔接说明。（核验纠正：原稿写的 `docs/manual` 不存在，`docs/` 下只有 `commands` / `json-report` / `mcp` 三组中英对照。）
+- `docs/commands.md` 与 `docs/commands.en.md`：addon 介绍、新文件集与 `managed`/`once` 两列、产物命名约定、Mirror酱 未来衔接说明。（核验纠正：原稿写的 `docs/manual` 不存在，`docs/` 下只有 `commands` / `json-report` 两组中英对照。）
 - `skills/create-maa-project/SKILL.md`：addon 列表与参考段落要加 `android`（skill 里那份列表是手工维护的）。
 - 两个 README 如需提及打包能力，同样补一节。
 
@@ -376,7 +375,7 @@ android:
     - `has_ocr`、`has_agent` 组合。
 - **命名对齐测试**：同一批 fixture 下，resolver 的 `artifact_prefix` 与桌面 `releaseArtifactName` 在 ASCII 名字上结果一致（非 ASCII 的分叉是预期，单独断言）。
 - **模板渲染测试**：两变体 profile 的选择与占位符替换；release.yml 挂钩的有 / 无两态渲染结果稳定（含 `*.apk` 资产段与 `needs` 组合）；`android.yml` / `android-build.yml` 渲染后 YAML 可解析；`android-build.yml` 出现 `{{nodeMajor}}` 渲染值。
-- **契约测试**：`tests/templates.test.ts` 的 android 文件集 + `managed`/`once` 两列；`tests/addons.test.ts` / `tests/prompt.test.ts` / `tests/mcp.test.ts` 的 addon 列表与 `Supported incremental add-ons:` 文案；`tests/node-support.test.ts` 守卫清单加新 workflow。
+- **契约测试**：`tests/templates.test.ts` 的 android 文件集 + `managed`/`once` 两列；`tests/addons.test.ts` / `tests/prompt.test.ts` 的 addon 列表与 `Supported incremental add-ons:` 文案；`tests/node-support.test.ts` 守卫清单加新 workflow。
 - **增量路径测试**：`--add android` 在已有项目上走通、submodule 失败时降级为 pending、`.gitignore` 段落可加可删。
 - **端到端**（手动验收清单，不进 CI）：分别 scaffold 纯 pipeline 与 agent 两个示例仓库 → push 触发 debug 包 → 装 APK 冒烟 → 手动 dispatch release 验证三包命名与未签名降级 → 示例仓库打 tag 验证 Release 收口（含 APK 出现在 Release 资产里）。
 
@@ -439,7 +438,7 @@ android:
 | 偏离                                                  | 原因                                                                                                                                                                                                                                                                                                                                              |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 版本钉版只走 pending，不做交互问询                    | `maa-project.json` 在创建时永远是 `maafw.version: ""`（CLI 没有版本 flag，也没有网络解析步骤），所以创建 agent + android 必然拿不到精确版本。登记 `android-version` pending（命令 `create-maa-project --update python-deps`），`--add android` 时若配置里已有精确版本就把 `pyproject.toml` 的 `maafw` 一并钉住，再靠 uv 导出到 `requirements.txt` |
-| `android` 不进交互式「全部」预设                      | 「全部」是推荐预设，加上它会在这条路径上拉一个外壳仓库（~5 MB clone）。它出现在「自定义」列表里，也在 `--add android` / MCP 的 addon 枚举里；「全部」的语义仍是"仓库功能"（`agent`、`resource-pack` 也不在其中）                                                                                                                                  |
+| `android` 不进交互式「全部」预设                      | 「全部」是推荐预设，加上它会在这条路径上拉一个外壳仓库（~5 MB clone）。它出现在「自定义」列表里，也在 `--add android` 的 addon 枚举里；「全部」的语义仍是"仓库功能"（`agent`、`resource-pack` 也不在其中）                                                                                                                                        |
 | `.gitignore` 段落是「追加」而不是重生成               | `.gitignore` 是 `once` 文件，`--add android` 发生在创建之后：加 `Android/agent-dist/` 只能追加（与 OCR 的 `syncOcrGitignoreForSource` 同构），段落缺失时由 doctor 报出来                                                                                                                                                                          |
 | submodule 的 clone 顺序是"先 clone，后写 .gitmodules" | 计划里的顺序（先登记后 clone）在 clone 失败时会留下一条指向空目录的 `.gitmodules`，而 pending 给的恢复命令 `git submodule add` 恰好会因为"已存在"而失败。先 clone 保证失败后仓库状态干净、恢复命令可直接复制                                                                                                                                      |
 | gitlink 不再依赖首次提交，改为显式 `git add`          | 首次提交只在"没有 pending"时才发生（`maybeInitializeGit` 的既有规则），而生成的项目几乎总有 pending（node-deps / ocr-model / python-deps），于是 gitlink 会一直不入索引、CI 检出空目录。现在创建与 `--add android` 两条路径都显式 `git add Android/MaaFwApp`                                                                                      |

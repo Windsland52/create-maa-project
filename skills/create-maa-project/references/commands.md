@@ -15,7 +15,6 @@ create-maa-project --list-backups [--report]
 create-maa-project --show-backup <backup-id> [--report]
 create-maa-project --restore <backup-id> [--dry-run] [--report]
 create-maa-project --clean-cache
-create-maa-project --mcp [--root <path>]
 ```
 
 ## Creation options

@@ -4,8 +4,8 @@
 > documented file sets are consumed by users and by agents, so change them deliberately.**
 
 create-maa-project scaffolds and maintains MaaFramework (MaaFW) application projects. It ships as
-an npm package, a PyPI wrapper, and a single-executable (SEA) binary, and it also runs as an MCP
-server. It generates projects; it is not a build system for the generated projects.
+an npm package, a PyPI wrapper, and a single-executable (SEA) binary. It generates projects; it is
+not a build system for the generated projects.
 
 This file is for agents **changing this repository**. To use the CLI, read
 [`skills/create-maa-project/SKILL.md`](skills/create-maa-project/SKILL.md) instead.
@@ -25,14 +25,13 @@ src/
   update.ts sync.ts   --update / --sync targets
   doctor.ts           Read-only diagnosis
   report.ts           The --report JSON schema
-  mcp.ts              MCP server and tool schemas
 templates/            Source templates rendered by templates.ts (read from disk, embedded in SEA)
-docs/                 User-facing references (commands, json-report, mcp) in zh-CN and en
+docs/                 User-facing references (commands, json-report) in zh-CN and en
 skills/               The bundled Agent Skill shipped to users
 ```
 
-- Keep the CLI the single source of behavior: the MCP server and the Python wrapper must call the
-  same code paths rather than reimplementing them.
+- Keep the CLI the single source of behavior: the Python wrapper must call the same code paths
+  rather than reimplementing them.
 - `agent`, `resource-pack`, and `vscode` are add-ons, not features. Anything that writes files
   belongs to an add-on entry in `src/addons.ts`.
 - Add-on behavior is derived from `ADDON_DEPENDENCIES` and `ADDON_ORDER`. Never hand-write a
@@ -44,8 +43,8 @@ skills/               The bundled Agent Skill shipped to users
   project). Never turn a `once` file into `managed` without saying so in the docs and changelog.
 - The file sets and their refresh modes are pinned by `tests/templates.test.ts` and documented in
   `docs/commands.md`. Changing one without the other fails the suite on purpose: update both.
-- The JSON report is versioned (`schemaVersion`) and mirrored in `src/report.ts`, the MCP output
-  schemas in `src/mcp.ts`, and `docs/json-report.md`. Change all three together.
+- The JSON report is versioned (`schemaVersion`) and defined in `src/report.ts`, with its schema
+  documented in `docs/json-report.md`. Change both together.
 - Human output lines (`Add-ons:`, `Add-ons required by dependencies:`, `Written files:`,
   `Pending actions:`) are consumed by scripts. Treat a new or renamed line as a contract change.
 - `--help` text is partly generated from the dependency graph. Do not hand-write what

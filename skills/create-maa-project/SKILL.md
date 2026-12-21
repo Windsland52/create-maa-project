@@ -131,11 +131,10 @@ create-maa-project maa-helper --template agent --slug maa-helper \
 - `--license` is `AGPL-3.0-or-later`, `MIT`, or `None`.
 - A resource pack takes a positional slug: `--add resource-pack extra --label "Extra Resource"`.
 - Git repository initialization is enabled by default: creation (including non-interactive paths
-  such as `--yes`/`--no-interactive` and MCP `create_project` without `git`) automatically
-  runs `git init` and creates the initial commit unless the target is inside an existing Git
-  repository. Pass `--no-git` (or `git=false` in MCP) to disable it. When Git is missing or
-  `git init` fails, creation still succeeds, and details are reported in the `git` field of
-  the report.
+  such as `--yes`/`--no-interactive`) automatically runs `git init` and creates the initial
+  commit unless the target is inside an existing Git repository. Pass `--no-git` to disable it.
+  When Git is missing or `git init` fails, creation still succeeds, and details are reported in
+  the `git` field of the report.
 
 ## Maintenance targets
 
@@ -169,14 +168,6 @@ create-maa-project maa-helper --template agent --slug maa-helper \
 Updates download assets when the network allows. On constrained networks use
 `--skip-download` at create time, or cap downloads with `CREATE_MAA_PROJECT_MAX_DOWNLOAD_BYTES`;
 treat the resulting `pending` entries as follow-up work, not failures to paper over.
-
-## MCP mode
-
-When the host is an MCP client rather than a shell agent, `create-maa-project --mcp`
-exposes the same operations as MCP tools (`create_project`, `sync`, `update`, `add`,
-`doctor`, `list_backups`, `show_backup`, `restore`, `clean_cache`). Prefer those tools in
-that setting; the CLI guidance above — one target at a time, read the report, restore via
-backups — applies unchanged.
 
 ## Progressive references
 

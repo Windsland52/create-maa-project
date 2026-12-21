@@ -20,7 +20,7 @@ export const CONTROLLER_KINDS: ControllerKind[] = [
 ]
 
 /**
- * The subset `--controller`, the interactive prompt, MCP and the generated `interface.json` can
+ * The subset `--controller`, the interactive prompt and the generated `interface.json` can
  * actually produce. A `Custom` controller is a project-defined dynamic library with a required
  * `custom` block the CLI cannot invent, so it is recognized (`CONTROLLER_KINDS`) but not
  * scaffolded. Every other type works with just `name` and `type`: `Browser` defaults to attaching
@@ -53,8 +53,8 @@ export const LEGACY_CONTROLLER_KINDS = [
 ] as const
 
 /**
- * Everything a CLI-written `controller.kinds` and the MCP tool accept: the scaffoldable kinds plus
- * the pre-rename spellings. `Custom` is deliberately absent — it has no CLI-expressible config.
+ * Everything a CLI-written `controller.kinds` accepts: the scaffoldable kinds plus the pre-rename
+ * spellings. `Custom` is deliberately absent — it has no CLI-expressible config.
  */
 export const CONTROLLER_KIND_INPUTS: string[] = [
   ...SCAFFOLD_CONTROLLER_KINDS,

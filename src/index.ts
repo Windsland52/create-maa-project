@@ -70,11 +70,6 @@ async function main(): Promise<void> {
       console.log(packageJson.version)
       return
     }
-    if (options.mcp) {
-      const { startMcpServer } = await import('./mcp.js')
-      await startMcpServer(resolve(process.cwd(), options.mcpRoot ?? '.'))
-      return
-    }
     if (options.report) options.noInteractive = true
     command = reportCommandFromOptions(options)
     if (command === 'create' && options.name !== undefined) reportRoot = resolve(process.cwd(), options.name)

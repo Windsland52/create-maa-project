@@ -30,8 +30,8 @@ describe('MaaFW controller types', () => {
 
   it('only scaffolds the kinds the CLI can configure, leaving Custom out', () => {
     // A Custom controller needs a project-defined dynamic library, so --controller, the prompt and
-    // MCP cannot generate one; it is recognized for doctor/sync but not scaffolded. The other new
-    // types work with just name and type (Browser defaults to Attach).
+    // non-interactive creation cannot generate one; it is recognized for doctor/sync but not
+    // scaffolded. The other types work with just name and type (Browser defaults to Attach).
     expect(SCAFFOLD_CONTROLLER_KINDS).toEqual(CONTROLLER_KINDS.filter((kind) => kind !== 'Custom'))
     expect(SCAFFOLD_CONTROLLER_KINDS).not.toContain('Custom')
     expect(SCAFFOLD_CONTROLLER_KINDS).toEqual(expect.arrayContaining(['Browser', 'HarmonyOS', 'Win32ChildSession']))

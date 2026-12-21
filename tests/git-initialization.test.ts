@@ -378,7 +378,6 @@ function createOptions(name: string, overrides: Partial<CliOptions> = {}): CliOp
     listBackups: false,
     cleanCache: false,
     report: false,
-    mcp: false,
     explicitTemplate: true,
     ...overrides,
   }

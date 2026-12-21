@@ -144,7 +144,7 @@ describe('incremental add-on result aggregation', () => {
         ]),
         () => undefined,
         'C:/project',
-        'MCP add',
+        'add',
         controller.signal,
       ),
     ).rejects.toMatchObject({ name: 'AbortError', message: 'add cancelled' })
@@ -223,7 +223,6 @@ function options(add: string[]): CliOptions {
     listBackups: false,
     cleanCache: false,
     report: false,
-    mcp: false,
     explicitTemplate: false,
   }
 }

@@ -16,7 +16,6 @@ type CommandMode =
   | '--show-backup'
   | '--restore'
   | '--clean-cache'
-  | '--mcp'
 
 export function parseArgs(argv: string[]): CliOptions {
   const options: CliOptions = {
@@ -40,7 +39,6 @@ export function parseArgs(argv: string[]): CliOptions {
     listBackups: false,
     cleanCache: false,
     report: false,
-    mcp: false,
     explicitTemplate: false,
   }
 
@@ -88,12 +86,6 @@ export function parseArgs(argv: string[]): CliOptions {
         break
       case '--report':
         options.report = true
-        break
-      case '--mcp':
-        options.mcp = true
-        break
-      case '--root':
-        options.mcpRoot = readValue(argv, ++index, arg)
         break
       case '--yes':
         options.yes = true
@@ -242,7 +234,6 @@ export function validateCommandModes(options: CliOptions): void {
   if (options.showBackup !== undefined) modes.push('--show-backup')
   if (options.restore !== undefined) modes.push('--restore')
   if (options.cleanCache) modes.push('--clean-cache')
-  if (options.mcp) modes.push('--mcp')
 
   if (modes.length > 1) {
     throw new Error(`Command modes are mutually exclusive; choose only one: ${modes.join(', ')}`)
@@ -289,7 +280,6 @@ function validateOptionApplicability(options: CliOptions, mode: CommandMode): vo
     '--restore',
     '--clean-cache',
   ])
-  assertOptionAllowed(mode, '--root', options.mcpRoot !== undefined, ['--mcp'])
   assertOptionAllowed(mode, '--log-file', options.logFile !== undefined, [
     'create',
     '--doctor',
@@ -389,7 +379,6 @@ Usage:
   create-maa-project --show-backup <backup-id> [--report]
   create-maa-project --restore <backup-id> [--dry-run] [--report]
   create-maa-project --clean-cache
-  create-maa-project --mcp [--root <path>]
 
 Creation options:
   --template <pipeline|agent>       Select the initial template.
@@ -426,8 +415,6 @@ Maintenance modes:
   --restore <backup-id>             Restore managed files; .git is excluded.
   --dry-run                         Preview --restore without changing files.
   --clean-cache                     Remove the local download cache.
-  --mcp                             Start the MCP server over stdio.
-  --root <path>                     Set the MCP server root (defaults to cwd).
 
 Common options:
   --report                          Emit a machine-readable JSON result.

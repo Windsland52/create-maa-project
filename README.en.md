@@ -17,9 +17,7 @@ same result.
 
 The recommended way for AI coding agents to use this tool is the
 [Agent Skill](#use-with-agent-skills): the agent reads the workflow guidance and calls the same
-CLI commands a human would. The CLI also ships an MCP stdio server as an alternative for
-environments without shell access or where tool-level permission control is required. Both
-paths share the same write paths, keeping behavior and rollback mechanisms consistent.
+CLI commands a human would.
 
 ## Table of Contents
 
@@ -27,7 +25,6 @@ paths share the same write paths, keeping behavior and rollback mechanisms consi
 - [Install The CLI](#install-the-cli)
 - [Create A Project](#create-a-project)
 - [Use With Agent Skills](#use-with-agent-skills)
-- [Use With An MCP Client](#use-with-an-mcp-client)
 - [Automatic Updates](#automatic-updates)
 - [Project Model](#project-model)
 - [State and Safety](#state-and-safety)
@@ -49,7 +46,7 @@ paths share the same write paths, keeping behavior and rollback mechanisms consi
 | Backing up before every write, rolling back on failure, and exposing `--list-backups` / `--show-backup` / `--restore`                             | General template upgrades on an existing project (those need versioned migrations); legacy schemas are never rewritten implicitly, and a v1 migration requires an explicit `--sync config`                  |
 | Read-only diagnostics: `--doctor` checks `maa-project.json`, `interface.json` and resource paths, lockfiles, enabled tooling, and OCR model files | Parsing runtime logs, diagnosing MaaFW at runtime, or finding the root cause of a recognition or task failure                                                                                               |
 | Local `git init` and the initial commit, after the managed-file transaction completes                                                             | Pushing, tagging, creating a remote repository, or publishing a release                                                                                                                                     |
-| Emitting a stable JSON report (`schemaVersion`, `CMP_*` error codes), with MCP and the Agent Skill sharing the same write path                    | Collecting telemetry or reporting usage data                                                                                                                                                                |
+| Emitting a stable JSON report (`schemaVersion`, `CMP_*` error codes)                                                                              | Collecting telemetry or reporting usage data                                                                                                                                                                |
 
 ## Install The CLI
 
@@ -126,13 +123,6 @@ npx skills add https://github.com/Windsland52/create-maa-project --skill create-
 Once installed, your agent automatically follows the skill when scaffolding MaaFramework
 projects, configuring add-ons, or running doctor diagnostics. See the
 [Skills Documentation](./skills/README.md) for details.
-
-## Use With An MCP Client
-
-MCP is the alternative to the Agent Skill. Always prefer an explicit `--root` for the workspace
-the MCP server may access. For JSON configuration examples (global install / `npx` / `uvx`),
-tool calling conventions, and the `projectPath` rules, see the
-[MCP documentation](./docs/mcp.en.md).
 
 ## Automatic Updates
 

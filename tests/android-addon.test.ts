@@ -51,7 +51,6 @@ function options(overrides: Partial<CliOptions> = {}): CliOptions {
     listBackups: false,
     cleanCache: false,
     report: false,
-    mcp: false,
     explicitTemplate: false,
     initializeGit: false,
     ...overrides,

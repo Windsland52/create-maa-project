@@ -10,7 +10,7 @@
 
 `create-maa-project` 是 [MaaFramework](https://github.com/MaaXYZ/MaaFramework)（MaaFW）应用项目的脚手架 CLI：回答几个问题，它会生成一个可以直接提交、构建的 Pipeline 或 Python Agent 项目。创建时的所有选择都记录在仓库内的 `maa-project.json` 中，之后通过显式的 `--sync`、`--add`、`--update`、`--doctor` 命令维护，人和 AI 工具都能读取并复现同样的结果。
 
-AI coding agent 推荐通过 [Agent Skill](#配合-agent-skill-使用) 接入：agent 读取工作流指引后，直接调用与人类用户相同的 CLI 命令。CLI 也内置 MCP stdio server 作为替代接入方式，适合 agent 没有 shell 权限或需要按 tool 粒度管控权限的环境；两条路径共用同一条写入路径，行为和回滚机制保持一致。
+AI coding agent 推荐通过 [Agent Skill](#配合-agent-skill-使用) 接入：agent 读取工作流指引后，直接调用与人类用户相同的 CLI 命令。
 
 ## 目录
 
@@ -18,7 +18,6 @@ AI coding agent 推荐通过 [Agent Skill](#配合-agent-skill-使用) 接入：
 - [安装 CLI](#安装-cli)
 - [创建项目](#创建项目)
 - [配合 Agent Skill 使用](#配合-agent-skill-使用)
-- [配合 MCP Client 使用](#配合-mcp-client-使用)
 - [自动更新](#自动更新)
 - [项目模型](#项目模型)
 - [状态与安全](#状态与安全)
@@ -40,7 +39,7 @@ AI coding agent 推荐通过 [Agent Skill](#配合-agent-skill-使用) 接入：
 | 写入前登记备份、失败自动回滚，并提供 `--list-backups` / `--show-backup` / `--restore`                          | 对已创建项目做通用模板升级（需版本化 migration）；旧 schema 不会被隐式改写，v1 迁移必须显式 `--sync config`                                         |
 | 只读诊断：`--doctor` 检查 `maa-project.json`、`interface.json` 与资源路径、依赖锁、已启用工具链和 OCR 模型文件 | 解析运行日志、做 MaaFW 运行时诊断、定位识别或任务失败原因                                                                                           |
 | 本地 `git init` 与首次提交（在受管文件事务完成之后）                                                           | 推送、打 tag、建远端仓库或发版                                                                                                                      |
-| 输出稳定的 JSON report（`schemaVersion`、`CMP_*` 错误码）；MCP 与 Agent Skill 走同一条写入路径                 | 收集遥测或上报使用数据                                                                                                                              |
+| 输出稳定的 JSON report（`schemaVersion`、`CMP_*` 错误码）                                                      | 收集遥测或上报使用数据                                                                                                                              |
 
 ## 安装 CLI
 
@@ -98,10 +97,6 @@ npx skills add https://github.com/Windsland52/create-maa-project --skill create-
 ```
 
 安装后，agent 在创建 MaaFramework 项目、添加 add-ons、运行 `--doctor` 诊断等任务时会自动遵守该技能指引。详见 [Skills 文档](./skills/README.md)。
-
-## 配合 MCP Client 使用
-
-MCP 是 Agent Skill 之外的替代接入方式。启动 MCP server 时建议始终用 `--root` 显式指定允许 MCP 操作的工作区。JSON 配置示例（全局安装 / `npx` / `uvx`）、tool 调用约定与 `projectPath` 路径规则，见 [MCP 文档](./docs/mcp.md)。
 
 ## 自动更新
 

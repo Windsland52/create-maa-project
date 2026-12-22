@@ -26,6 +26,8 @@ Git 初始化默认开启：目标不在已有 Git 仓库内时，创建（含 `
 
 交互式创建的默认值：项目目录 `maa-project`（项目 ID 由目录名推导，推导不出合法 ID 时才追问）、显示名取目录名、项目类型 `pipeline`、license `AGPL-3.0-or-later`、控制目标 `Adb`、仓库预设「全部」、不添加额外资源包；Git 初始化按上一条规则。`--yes --no-interactive` 使用同一套默认值。
 
+随时按 Ctrl+C 可安静退出（退出码 `130`）。提示语言默认自动识别，可用 `--lang auto|en|zh-CN` 强制指定；`auto` 只会在中文交互终端启用中文提示，机器可读输出仍保持英文。
+
 项目 ID（`--slug` 或从目录名推导）会成为发布包里的 GUI 可执行文件名，因此不能与包内顶层路径或运行时入口冲突：`mxu`、`python`、`resource`、`maafw`、`agent` 等保留名在**新创建**和显式 `--slug` 时会被拒绝。已有项目不会在 `--add github` 时被重验；资源包 slug 仍只走字符规则。
 
 增量能力：
@@ -305,3 +307,72 @@ create-maa-project --clean-cache
 --lang auto|en|zh-CN
 --no-color
 ```
+
+## 自动更新
+
+CLI 内置零干扰的自动更新：最多每 24 小时向 npm registry 查询一次最新版本（超时 1500ms，离线或网络异常时静默回退本地版本）；发现新版本时把当前命令交接给最新版的临时运行时执行，并在后台同步更新全局安装的 Agent Skill（每个发布版本仅一次）。设置 `CREATE_MAA_PROJECT_AUTO_UPDATE=0` 可完全禁用（CI 环境默认禁用，`=1` 强制启用）。
+
+## 项目模型
+
+项目身份拆成两个字段：
+
+- `slug`：ASCII kebab-case ID，用于仓库名、package 名、artifact 名和 `interface.json` 的 `name`。不能用发布包保留名（`mxu`、`python`、`resource`、`maafw`、`agent` 等）；只在新创建和显式 `--slug` 时校验。
+- `displayName`：面向用户的显示名，用于 `interface.json` 的顶层 `label`，可以是中文或其它展示文本。若项目声明了 `languages` 并把顶层或资源条目的 `label` 写成 `$key`，`--sync` 会保留这个键，显示名由翻译文件维护；`displayName` 本身不要写成 `$key`（它同时是 Android 资产前缀的来源）。
+
+资源结构固定围绕 `resource/base/` 与可选的 `resource/<pack>/`；`interface.json` 的 resource 路径按 `maa-project.json` 中记录的顺序生成，后添加的资源包在 MaaFW 资源查找中有更高覆盖优先级。项目自有文件只在首次创建时写入，之后仅由显式的 `--sync`、`--add`、`--update` 改写对应文件。
+
+## 状态与安全
+
+进入 Git 的状态文件是 `maa-project.json`（用户意图：项目元数据、add-on 选择、资源包、runtime channel/version、网络模式、license 与 Agent 配置）。本机状态放在生成项目默认忽略的 `.create-maa-project/` 下（`backups/`、`cache/`、`logs/`、`run-locks/`）。
+
+安全规则：
+
+- 写配置或生成文件前会创建带唯一所有者标识的项目运行锁；异常退出留下的锁用 `--clear-stale-lock` 清理。
+- 覆盖或创建受管文件前会先登记到同一次操作备份，失败时自动回滚；`--list-backups`、`--show-backup <id>` 与 `--restore <id> --dry-run` 用于检查和预演恢复。`.git` 属于受保护状态，不进入备份。
+- `--force` 跳过确认但不跳过备份；`--yes` 接受创建默认值，但不等于 `--force`，不允许覆盖非空目录。
+- 非空且不在 Git 仓库中的目标目录需要显式 `--force --allow-non-git-dir`。
+- `--doctor` 只读，直接检查当前项目文件状态。
+
+## 工具链
+
+生成的仓库工具链面向 Node 22（>= 22.13）和 pnpm 11：确切的 pnpm 版本由生成项目的 `packageManager` 固定。dev-tools 提供本地格式化、schema 校验与 MaaFW 检查脚本，`github` 再追加 release dry-run 与 runtime 同步脚本，Agent 项目额外包含 uv、Ruff、Pyright 检查；带 `vscode` add-on 的项目在 VS Code 中打开时，`.vscode/tasks.json` 会自动同步依赖。每个 add-on 写入哪些文件、哪些可被 `--update` 刷新（`managed` / `once`），见 [dev-tools 写入的文件](#dev-tools-写入的文件)。
+
+OCR 模型默认以 `--depth 1` 子模块克隆 `MaaXYZ/MaaCommonAssets`，并把 `ppocr_v6/small` 复制到 `resource/base/model/ocr/`；在已有仓库的子目录或本机 Git 不可用时自动改用 download 模式，提交带 sha256 的 `manifest.json`。克隆或下载失败会登记 pending action，稍后用 `create-maa-project --update ocr-models` 补齐。两种供应方式的细节见 [OCR 模型的两种供应方式](#ocr-模型的两种供应方式)。
+
+## Agent 项目
+
+`--template agent` 或 `--add agent` 会在 Pipeline 项目上增加 Python Agent 脚手架：
+
+```text
+agent/
+├── main.py
+├── agent_runtime.py
+├── custom/
+└── utils/
+pyproject.toml
+uv.lock
+requirements.txt
+```
+
+`agent/main.py` 是 Agent 入口（含 Python 版本检查），`agent_runtime.py` 注册 `custom/` 下的自定义逻辑；本地开发用 `uv sync` 准备依赖。发布包自带 Python 运行时与依赖（Windows 用 python.org 嵌入式发行版，macOS 与 Linux 用 python-build-standalone），不依赖用户系统里的 Python。`config/`、`.venv/`、`debug/` 等运行时本地文件不进入提交。
+
+## Release 与 Runtime
+
+带 GitHub add-on 的项目会包含 check、release 和 package-smoke workflows。发布打包以 Git tag 为准：源码元数据可以保持 `0.1.0`，release staging 会把 tag 版本注入包内的 `interface.json`；`package-smoke` 在 push / PR 时用与 release 相同的目标矩阵先行构建校验，打包问题不必等到打 tag 才暴露。
+
+默认 runtime profile 面向 [MFAAvalonia](https://github.com/MaaXYZ/MFAAvalonia)：`--update maafw` 同步 MaaFramework 资产，`--update runtime:mfa` 同步 MFAAvalonia GUI runtime，生成的 `pnpm sync:runtime` 执行二者（Agent 项目还会同步 Python runtime）。默认 release artifact 覆盖 Windows、Linux、macOS 的 `x86_64` 与 `aarch64`，Windows 使用 `.zip`，Linux 使用 `.tar.gz`；macOS 的 MFAA 包仍是 `.tar.gz`，启用 MXU 后则以签名的 `.app` 应用包打包进 `.dmg`（`tools/macos-app-bundle.mjs` 产物），Agent 项目顺带获得只读 bundle 下的 `PI_USER_DATA_DIR` 数据目录支持。
+
+带 `android` add-on 的项目额外产出 APK：外壳 [MaaFwApp](https://github.com/Aliothmoon/MaaFwApp) 以 Git submodule 接入，`Android/profile.yaml` 是手维护的打包配方，push / PR 出 debug 包，打 tag 时与桌面包一起进 Release（universal + 双 ABI 单包）。Agent 项目要求 `requirements.txt` 里有精确的 `maafw==X`，因为 Android 的 Python 绑定只随内核 release 发布。详见 [android 写入的文件](#android-写入的文件)。
+
+## 环境变量
+
+| 环境变量                                            | 说明                                                                              |
+| --------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `CREATE_MAA_PROJECT_OCR_SOURCE=submodule\|download` | 调整创建时的 OCR 供应方式                                                         |
+| `CREATE_MAA_PROJECT_OCR_ZIP_PATH=<path>`            | 从本地 zip 提供 OCR 资产（download 回退路径）                                     |
+| `CREATE_MAA_PROJECT_OCR_MANIFEST_URL=<url-or-path>` | 使用经过校验的 OCR manifest（download 回退路径）                                  |
+| `CREATE_MAA_PROJECT_DOWNLOAD_ATTEMPTS=<n>`          | 调整下载重试次数                                                                  |
+| `CREATE_MAA_PROJECT_MAX_DOWNLOAD_BYTES=<n>`         | 调整单个下载的体积上限，默认 1 GiB；带有 manifest 大小的资产会采用更严格的声明值  |
+| `CREATE_MAA_PROJECT_MAX_ARCHIVE_ENTRIES=<n>`        | 调整单个归档的条目数上限，默认 100000                                             |
+| `CREATE_MAA_PROJECT_RUNTIME_PLATFORM=all`           | 同步全部桌面 MaaFramework 和 MFAAvalonia runtime 平台                             |
+| `CREATE_MAA_PROJECT_LANG=auto\|en\|zh-CN`           | 控制交互式提示语言。`auto` 只会在中文交互终端启用中文提示；机器可读输出仍保持英文 |

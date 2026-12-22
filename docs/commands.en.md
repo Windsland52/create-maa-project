@@ -40,6 +40,8 @@ Git initialization is enabled by default: when the target is outside an existing
 
 Interactive creation defaults: project folder `maa-project` (the project ID is derived from the folder name and only asked for when no valid ID can be derived), display name from the folder name, project type `pipeline`, license `AGPL-3.0-or-later`, control target `Adb`, the All repository preset, and no extra resource pack; Git initialization follows the rule above. `--yes --no-interactive` uses these same defaults.
 
+Press Ctrl+C at any time to exit quietly (exit code `130`). Prompt language is detected automatically and can be forced with `--lang auto|en|zh-CN`; `auto` only enables Chinese prompts for Chinese interactive terminals, and machine-readable output stays English.
+
 The project ID (`--slug`, or derived from the folder name) becomes the GUI executable inside every release package, so it cannot collide with a top-level release path or runtime entry: reserved names such as `mxu`, `python`, `resource`, `maafw`, and `agent` are rejected on **new creates** and explicit `--slug`. Existing projects are not re-checked on `--add github`; resource-pack slugs still use the character rule only.
 
 Add-ons:
@@ -384,3 +386,72 @@ Useful execution flags:
 --lang auto|en|zh-CN
 --no-color
 ```
+
+## Automatic updates
+
+The CLI includes an unobtrusive automatic update mechanism: it queries the npm registry for the latest version at most once every 24 hours (1500ms timeout, silently falling back to the local version when offline); when a newer release is detected, execution is handed off to a temporary runtime of that version, and the globally installed Agent Skill is updated in the background (once per release). Set `CREATE_MAA_PROJECT_AUTO_UPDATE=0` to disable everything (disabled by default in CI; `=1` forces it on).
+
+## Project model
+
+Project identity is split into two fields:
+
+- `slug`: ASCII kebab-case ID used for repository names, package names, artifacts, and `interface.json` `name`. Names reserved by the release package layout (`mxu`, `python`, `resource`, `maafw`, `agent`, …) are rejected on new creates and explicit `--slug`.
+- `displayName`: user-facing label used for the `interface.json` top-level `label`; it may be Chinese or any other display text. When a project declares `languages` and uses a `$key` label (top-level or on a resource entry), `--sync` preserves the key and the display text lives in the translation files; never make `displayName` itself a `$key`, because it also feeds the Android artifact prefix.
+
+The resource layout is fixed around `resource/base/` plus optional `resource/<pack>/` folders. `interface.json` resource paths are generated in the order recorded in `maa-project.json`; later packs have higher override priority in MaaFW resource lookup. Project-owned files are written once at creation; afterwards only an explicit `--sync`, `--add`, or `--update` operation rewrites the corresponding files.
+
+## State and safety
+
+The committed state file is `maa-project.json` (user intent: project metadata, add-on choices, resources, runtime channels, network mode, license, and Agent configuration). Local state lives under `.create-maa-project/` (`backups/`, `cache/`, `logs/`, `run-locks/`), which generated projects ignore by default.
+
+Safety rules:
+
+- Writes to configuration and generated files use an owner-identified project run lock; clear a lock left by an interrupted process with `--clear-stale-lock`.
+- Managed files are registered in one operation backup before they are overwritten or created, and failed operations roll back automatically; `--list-backups`, `--show-backup <id>`, and `--restore <id> --dry-run` inspect and preview restores. `.git` is protected repository state and is excluded from backups.
+- `--force` skips prompts but still keeps backups; `--yes` accepts creation defaults without prompting, but it is not `--force` and does not permit overwriting a non-empty target.
+- Non-empty non-Git targets require explicit `--force --allow-non-git-dir`.
+- `--doctor` is read-only and checks the current project files directly.
+
+## Tooling
+
+Generated repository tooling targets Node 22 (>= 22.13) and pnpm 11; the exact pnpm version is pinned by the generated project's `packageManager`. Dev-tool projects include project-local scripts for formatting, schema validation, and MaaFW checks, and the `github` add-on adds release dry-run and runtime-sync scripts; agent projects add uv, Ruff, and Pyright checks. With the `vscode` add-on, `.vscode/tasks.json` syncs dependencies when the project is opened in VS Code. See [files written by dev-tools](#files-written-by-dev-tools) for which files each add-on writes and how they are refreshed (`managed` / `once`).
+
+OCR models are provisioned by cloning `MaaXYZ/MaaCommonAssets` as a `--depth 1` submodule and copying `ppocr_v6/small` into `resource/base/model/ocr/`; inside a parent repository or without local Git, the download mode is used instead, committing a sha256 `manifest.json`. Clone and download failures record a pending action to be repaired later with `create-maa-project --update ocr-models`. The two provisioning modes are detailed in [the two OCR provisioning modes](#the-two-ocr-provisioning-modes).
+
+## Agent projects
+
+`--template agent` or `--add agent` adds a Python Agent scaffold on top of the Pipeline project:
+
+```text
+agent/
+├── main.py
+├── agent_runtime.py
+├── custom/
+└── utils/
+pyproject.toml
+uv.lock
+requirements.txt
+```
+
+`agent/main.py` is the Agent entrypoint (including the Python version check) and `agent/agent_runtime.py` registers the custom logic under `custom/`; local development prepares dependencies with `uv sync`. Release packages ship their own Python runtime and dependencies (python.org embeddable on Windows, python-build-standalone on macOS and Linux), so they never depend on the Python installed on the user's machine. Runtime-local files such as `config/`, `.venv/`, and `debug/` are not committed.
+
+## Release and runtime
+
+Projects with the GitHub add-on include check, release and package-smoke workflows. Release packaging is tag-driven: source metadata can stay at `0.1.0`, while the release package injects the Git tag version into the staged `interface.json`; `package-smoke` builds and verifies packages on push and pull requests using the same target matrix as the release, so packaging problems surface long before a tag is pushed.
+
+The default runtime profile targets [MFAAvalonia](https://github.com/MaaXYZ/MFAAvalonia): `--update maafw` syncs MaaFramework assets, `--update runtime:mfa` syncs the MFAAvalonia GUI runtime, and the generated `pnpm sync:runtime` runs both (agent projects additionally sync the Python runtime). Default release artifacts cover Windows, Linux, and macOS on `x86_64` and `aarch64`; Windows artifacts are `.zip` and Linux artifacts are `.tar.gz`. On macOS the MFAA package stays `.tar.gz`, while an MXU-enabled project ships a signed `.app` bundle inside a `.dmg` (built by `tools/macos-app-bundle.mjs`); agent projects get `PI_USER_DATA_DIR` data-directory support so the Agent also runs from a read-only bundle.
+
+Projects with the `android` add-on additionally produce APKs: the [MaaFwApp](https://github.com/Aliothmoon/MaaFwApp) shell is wired in as a Git submodule, `Android/profile.yaml` is the hand-maintained packaging recipe, push and pull requests build a debug APK, and a tag publishes it into the Release next to the desktop packages (universal plus one package per ABI). Agent projects need an exact `maafw==X` in `requirements.txt`, because the Android Python binding only ships with the kernel release. See [files written by android](#files-written-by-android).
+
+## Environment variables
+
+| Variable                                            | Description                                                                                                                                         |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CREATE_MAA_PROJECT_OCR_SOURCE=submodule\|download` | Selects the creation-time OCR source.                                                                                                               |
+| `CREATE_MAA_PROJECT_OCR_ZIP_PATH=<path>`            | Seeds OCR assets from a local zip (download fallback).                                                                                              |
+| `CREATE_MAA_PROJECT_OCR_MANIFEST_URL=<url-or-path>` | Uses a verified OCR manifest (download fallback).                                                                                                   |
+| `CREATE_MAA_PROJECT_DOWNLOAD_ATTEMPTS=<n>`          | Changes download retry attempts.                                                                                                                    |
+| `CREATE_MAA_PROJECT_MAX_DOWNLOAD_BYTES=<n>`         | Per-download size cap, default 1 GiB; assets that declare a manifest size use the stricter declared value.                                          |
+| `CREATE_MAA_PROJECT_MAX_ARCHIVE_ENTRIES=<n>`        | Per-archive entry count cap, default 100000.                                                                                                        |
+| `CREATE_MAA_PROJECT_RUNTIME_PLATFORM=all`           | Syncs all desktop MaaFramework and MFAAvalonia runtime platforms.                                                                                   |
+| `CREATE_MAA_PROJECT_LANG=auto\|en\|zh-CN`           | Controls interactive prompt language. `auto` only enables Chinese prompts for Chinese interactive terminals; machine-readable output stays English. |

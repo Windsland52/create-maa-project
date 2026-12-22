@@ -4,6 +4,10 @@ create-maa-project 的重要更改记录。格式参考 [Keep a Changelog](https
 
 ## [Unreleased]
 
+### 修复
+
+- 生成的 `tools/build-release.mjs` 不再按 `interface.json.languages` 逐项打包译文：项目存在 `locales/` 目录时就整目录进发布包，`locales/agent/` 等未列入 `languages` 的 Agent 译文和其他语言资源不再漏发；`languages` 指向 `locales/` 之外的译文仍照常单独打包。已有项目：`tools/build-release.mjs` 是受管文件，重跑 `create-maa-project --add github` 即刷新（`--update` 没有 github 目标）。
+
 ## [4.0.0] - 2026-12-22
 
 ### 不兼容变更

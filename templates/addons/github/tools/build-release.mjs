@@ -262,6 +262,12 @@ function isProjectRelativePath(path) {
     );
 }
 
+// A declared translation file under locales/ is already covered by shipping the whole directory.
+function isLocalesPath(path) {
+    const stripped = path.startsWith("./") ? path.slice(2) : path;
+    return stripped === "locales" || stripped.startsWith("locales/");
+}
+
 function releasePackagePaths(interfaceJson, guiKey) {
     const paths = [
         "tasks",
@@ -269,8 +275,11 @@ function releasePackagePaths(interfaceJson, guiKey) {
         // welcome notice markdowns (PI `welcome` protocol), referenced from the language files as
         // $Welcome.<Index>; only projects that keep them in announcement/ ship the directory
         ...(existsSync("announcement") ? ["announcement"] : []),
-        // translation files are only required when interface.json declares `languages`
-        ...interfaceLanguagePaths(interfaceJson.languages),
+        // The whole locales directory ships: interface translation files, per-Agent catalogs such
+        // as locales/agent/, and any other locale data the client may need live here together.
+        ...(existsSync("locales") ? ["locales"] : []),
+        // A project may declare translation files outside locales/; those are not covered above.
+        ...interfaceLanguagePaths(interfaceJson.languages).filter((path) => !isLocalesPath(path)),
     ];
     if (guiKey === "mfaa") {
         paths.push("runtimes", "libs/MaaAgentBinary", "plugins");

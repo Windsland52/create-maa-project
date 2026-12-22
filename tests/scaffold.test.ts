@@ -2779,7 +2779,7 @@ export default defineConfig({
     await expect(runSchemaValidator(projectRoot)).resolves.toBeDefined()
   })
 
-  it('generated release staging rewrites agent child exec without changing source interface', async () => {
+  it('generated release staging ships locales and rewrites agent child exec without changing source interface', async () => {
     const root = await mkdtemp(join(tmpdir(), 'cmp-'))
     process.chdir(root)
     await createProject(defaultOptions({ name: 'maa-agent-release-test', template: 'agent' }))
@@ -2789,11 +2789,24 @@ export default defineConfig({
     await mkdir(join(projectRoot, 'libs/MaaAgentBinary'), { recursive: true })
     await mkdir(join(projectRoot, 'plugins'), { recursive: true })
 
-    const sourceInterface = (await readJson(join(projectRoot, 'interface.json'))) as {
+    const interfacePath = join(projectRoot, 'interface.json')
+    const sourceInterface = (await readJson(interfacePath)) as {
       $schema?: unknown
       version?: unknown
       agent?: Array<{ child_exec?: unknown; child_args?: unknown }>
+      languages?: Record<string, string>
     }
+    sourceInterface.languages = {
+      zh_cn: 'locales/zh_cn.json',
+      en_us: 'i18n/en_us.json',
+    }
+    await writeFile(interfacePath, JSON.stringify(sourceInterface, null, 4) + '\n', 'utf8')
+    await mkdir(join(projectRoot, 'locales/agent'), { recursive: true })
+    await writeFile(join(projectRoot, 'locales/zh_cn.json'), '{}\n', 'utf8')
+    await writeFile(join(projectRoot, 'locales/agent/zh_cn.json'), '{}\n', 'utf8')
+    await writeFile(join(projectRoot, 'locales/extra-unused.txt'), 'extra\n', 'utf8')
+    await mkdir(join(projectRoot, 'i18n'), { recursive: true })
+    await writeFile(join(projectRoot, 'i18n/en_us.json'), '{}\n', 'utf8')
     await mkdir(join(projectRoot, 'agent', '__pycache__'), { recursive: true })
     await writeFile(join(projectRoot, 'agent', '__pycache__', 'main.cpython-313.pyc'), 'cache', 'utf8')
     await writeFile(join(projectRoot, 'agent', 'main.pyo'), 'cache', 'utf8')
@@ -2847,6 +2860,7 @@ export default defineConfig({
         $schema?: unknown
         version?: unknown
         agent?: Array<{ child_exec?: unknown; child_args?: unknown }>
+        languages?: Record<string, string>
       }
       const expectedChildExec = runtimePlatform.startsWith('win-') ? 'python/python.exe' : 'python/bin/python3'
 
@@ -2859,6 +2873,15 @@ export default defineConfig({
       expect(packagedEntry).toContain('Python >=3.13,<3.14 is required')
       expect(await pathExists(join(projectRoot, 'dist/package-mfaa/agent/__pycache__'))).toBe(false)
       expect(await pathExists(join(projectRoot, 'dist/package-mfaa/agent/main.pyo'))).toBe(false)
+      expect(packageInterface.languages).toEqual(sourceInterface.languages)
+      for (const relativePath of [
+        'locales/zh_cn.json',
+        'locales/agent/zh_cn.json',
+        'locales/extra-unused.txt',
+        'i18n/en_us.json',
+      ]) {
+        expect(await pathExists(join(projectRoot, 'dist/package-mfaa', relativePath))).toBe(true)
+      }
       // Every platform ships the interpreter with the dependencies preinstalled: no
       // wheelhouse inputs and no runtime install.
       expect(await pathExists(join(projectRoot, 'dist/package-mfaa', expectedChildExec))).toBe(true)

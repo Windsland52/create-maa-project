@@ -35,8 +35,8 @@ importers:
         specifier: 3.10.3
         version: 3.10.3
       prettier-plugin-multiline-arrays:
-        specifier: 4.1.11
-        version: 4.1.11(prettier@3.10.3)
+        specifier: 4.1.12
+        version: 4.1.12(prettier@3.10.3)
       tsx:
         specifier: 4.20.3
         version: 4.20.3
@@ -48,14 +48,29 @@ importers:
         version: 4.1.12(@types/node@24.0.0)(@vitest/coverage-v8@4.1.12)(vite@7.3.8(@types/node@24.0.0)(tsx@4.20.3))
 
 packages:
+  "@augment-vir/assert@32.10.0":
+    resolution:
+      {integrity: sha512-TQrHae1GUz0PuqEIaqRjVqQmhqSFJGOdplPmh/KbWfmhgxE6Go4EJhqmIjIX1XTpIJRyAmHavG9HIaUSeO52yQ==}
+    engines: {node: ">=22"}
+
   "@augment-vir/assert@32.2.4":
     resolution:
       {integrity: sha512-RLbjxMgjPYlws8FE63HFKHZqCp4fuJQZRrR1BQojf1zROD5KLCYhzTTyTtdk0cfgKp/PwjexST1hgFtq6EOStA==}
     engines: {node: ">=22"}
 
+  "@augment-vir/common@32.10.0":
+    resolution:
+      {integrity: sha512-fOI/546Cz0WS0wuSoBUHw1f2YyaT8qg8c23E2c6J359OfW99/S/3tWKOiCX5CJHRZasqlDWXATPpd4l5D1W8bg==}
+    engines: {node: ">=22"}
+
   "@augment-vir/common@32.2.4":
     resolution:
       {integrity: sha512-awkqPf7MjlYMhGtfUQXON/IjSGebSp3XTBhPomEjylTOWP9VzBQ0yfKRHGSMtjL2//zNLJrNPjaayIg5oIkY4Q==}
+    engines: {node: ">=22"}
+
+  "@augment-vir/core@32.10.0":
+    resolution:
+      {integrity: sha512-cuH2kWh3Bf0WI8uKgUCxpJZkWJnCpJ7dBs43n1manxz27fmcwA23kOb9UNbDOb+CbU/mrUQK2ifLWrCI/uem4Q==}
     engines: {node: ">=22"}
 
   "@augment-vir/core@32.2.4":
@@ -92,6 +107,11 @@ packages:
   "@date-vir/duration@9.1.1":
     resolution:
       {integrity: sha512-1diouCt68jbewnKJxVZOJO3dmmCiAQbl6c66wZW8uvrX0b5TMECsg7FLiUOxoQ4YKzKES8dzelyhXdSDK1aZbw==}
+    engines: {node: ">=22"}
+
+  "@date-vir/duration@9.4.1":
+    resolution:
+      {integrity: sha512-5wm+UQN+CKY2jgB5F8oWYxT2WgpffHEPgXh8wzs2xnbOx8ms3dsrCz6jW6oiX4kENNlS295VzwrXnq4SDg1GQA==}
     engines: {node: ">=22"}
 
   "@esbuild/aix-ppc64@0.25.12":
@@ -676,6 +696,10 @@ packages:
     resolution:
       {integrity: sha512-jJ41Q4z6ZVO260MNDdHfW7+7a5iMiX8Mr6ZJHcmgrvhZha6dz5704o/lF2kKl6URjH6ivEL97w9xS/MgpJEphg==}
 
+  "@types/luxon@3.7.6":
+    resolution:
+      {integrity: sha512-6KSjliQAXK8ZLgFQO4B7iE4Rpf/B3rItzCFuXezBY/XIAGxOdLd7vRNK9/StRPwiS/yJsVbB7HKpW46B8tcEuQ==}
+
   "@types/node@24.0.0":
     resolution:
       {integrity: sha512-yZQa2zm87aRVcqDyH5+4Hv9KYgSdgwX1rFnGvpbzMaC7YAljmhBET93TPiTd3ObwTL+gSpIzPKg5BqVxdCvxKg==}
@@ -783,6 +807,11 @@ packages:
   deepcopy-esm@2.1.2:
     resolution:
       {integrity: sha512-iOrQr2AZDcKi5jenwiidK96Ivvn2uHqU1g25qmfs3MbgOUlXPNRbMtHDwTx+U83tD6z+PeYhZzvsPiOqVh20IA==}
+    engines: {node: ">=22"}
+
+  deepcopy-esm@2.1.3:
+    resolution:
+      {integrity: sha512-XMUHVx6qSXVhW5HeYmgH+gz5TFML16fBT12c2lyglVaC8RTL1Tac2NVGfpAlJE8O0ROQN5YmDX34aHNZeIzxhg==}
     engines: {node: ">=22"}
 
   diff@9.0.0:
@@ -942,9 +971,9 @@ packages:
     engines: {node: ">=14.0.0"}
     hasBin: true
 
-  prettier-plugin-multiline-arrays@4.1.11:
+  prettier-plugin-multiline-arrays@4.1.12:
     resolution:
-      {integrity: sha512-HZU/1PfNrS1BruYbNGIiIyEcZ9TKAl+88vAmpqWj8d8ywW1jkxttSy4e2+5oTG4/0J+MQajydA0/MUJnivHeIw==}
+      {integrity: sha512-pXxzxyIE6JPq1HHNM6WlQkOAUgt+LXc+1YLxslXq1bKrnCWS2gfTewB5M8C8VPZk/2bDN15/cbDIpzVnFk5X4Q==}
     engines: {node: ">=20"}
     peerDependencies:
       prettier: ">=3.0.0 <4.0.0"
@@ -1033,6 +1062,11 @@ packages:
     engines: {node: ">=18.0.0"}
     hasBin: true
 
+  type-fest@5.10.0:
+    resolution:
+      {integrity: sha512-NoSdpq/WEiAg5sjmBkmV/hfxv6HJH4NqPNrqjtSO5CwRmpsDfaf4begxW34KdJykH/l1yHtwBWQkCRdoXO8mPA==}
+    engines: {node: ">=20"}
+
   type-fest@5.9.0:
     resolution:
       {integrity: sha512-yANm3Jr3GiJ1qgJlxGAVxTOIcEOk1rhQHamlXtnrCK7EHP4HeM9OGxtMg/W7HFdrVzw/ZWJKGVIJusVH85sLtw==}
@@ -1041,6 +1075,11 @@ packages:
   typed-event-target@4.3.3:
     resolution:
       {integrity: sha512-9ljWIMsGlNzxVEK9zzjKyemrlnvbVx6rCZGoWz6qMx016nIZ85xkH+3zuL9u5uP97pCZdHvMP1c9wTHHOgIB3g==}
+    engines: {node: ">=22"}
+
+  typed-event-target@4.3.5:
+    resolution:
+      {integrity: sha512-zKvmKmuGHR3WLkSbqIsSHtnzS4nCBICLxJiGerJoPxKIvKB3fxmBTbrP8JjpkxkEMTAwgGPtHmMqsWOvt5stTA==}
     engines: {node: ">=22"}
 
   typescript@5.8.3:
@@ -1143,12 +1182,30 @@ packages:
     hasBin: true
 
 snapshots:
+  "@augment-vir/assert@32.10.0":
+    dependencies:
+      "@augment-vir/core": 32.10.0
+      "@date-vir/duration": 9.4.1
+      deep-eql: 5.0.2
+      expect-type: 1.4.0
+
   "@augment-vir/assert@32.2.4":
     dependencies:
       "@augment-vir/core": 32.2.4
       "@date-vir/duration": 9.1.1
       deep-eql: 5.0.2
       expect-type: 1.4.0
+
+  "@augment-vir/common@32.10.0":
+    dependencies:
+      "@augment-vir/assert": 32.10.0
+      "@augment-vir/core": 32.10.0
+      "@date-vir/duration": 9.4.1
+      "@paralleldrive/cuid2": 3.3.0
+      ansi-styles: 7.0.0
+      deepcopy-esm: 2.1.3
+      json5: 2.2.3
+      typed-event-target: 4.3.5
 
   "@augment-vir/common@32.2.4":
     dependencies:
@@ -1160,6 +1217,13 @@ snapshots:
       deepcopy-esm: 2.1.2
       json5: 2.2.3
       typed-event-target: 4.3.3
+
+  "@augment-vir/core@32.10.0":
+    dependencies:
+      "@date-vir/duration": 9.4.1
+      browser-or-node: 3.0.0
+      diff: 9.0.0
+      json5: 2.2.3
 
   "@augment-vir/core@32.2.4":
     dependencies:
@@ -1189,6 +1253,13 @@ snapshots:
       "@types/luxon": 3.7.5
       luxon: 3.7.2
       type-fest: 5.9.0
+
+  "@date-vir/duration@9.4.1":
+    dependencies:
+      "@augment-vir/assert": 32.10.0
+      "@types/luxon": 3.7.6
+      luxon: 3.7.2
+      type-fest: 5.10.0
 
   "@esbuild/aix-ppc64@0.25.12":
     optional: true
@@ -1458,6 +1529,8 @@ snapshots:
 
   "@types/luxon@3.7.5": {}
 
+  "@types/luxon@3.7.6": {}
+
   "@types/node@24.0.0":
     dependencies:
       undici-types: 7.8.0
@@ -1551,6 +1624,8 @@ snapshots:
   deep-eql@5.0.2: {}
 
   deepcopy-esm@2.1.2: {}
+
+  deepcopy-esm@2.1.3: {}
 
   diff@9.0.0: {}
 
@@ -1698,10 +1773,10 @@ snapshots:
     dependencies:
       commander: 9.5.0
 
-  prettier-plugin-multiline-arrays@4.1.11(prettier@3.10.3):
+  prettier-plugin-multiline-arrays@4.1.12(prettier@3.10.3):
     dependencies:
-      "@augment-vir/assert": 32.2.4
-      "@augment-vir/common": 32.2.4
+      "@augment-vir/assert": 32.10.0
+      "@augment-vir/common": 32.10.0
       prettier: 3.10.3
       proxy-vir: 2.0.4
 
@@ -1782,6 +1857,10 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
 
+  type-fest@5.10.0:
+    dependencies:
+      tagged-tag: 1.0.0
+
   type-fest@5.9.0:
     dependencies:
       tagged-tag: 1.0.0
@@ -1790,6 +1869,11 @@ snapshots:
     dependencies:
       "@augment-vir/assert": 32.2.4
       "@augment-vir/common": 32.2.4
+
+  typed-event-target@4.3.5:
+    dependencies:
+      "@augment-vir/assert": 32.10.0
+      "@augment-vir/common": 32.10.0
 
   typescript@5.8.3: {}
 
